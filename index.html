@@ -1,0 +1,3750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>에코 포인트 - 자원 절약 투두 리스트 & 실천 기록 캘린더</title>
+  <style>
+    :root {
+      --bg: #eef7f4;
+      --surface: #ffffff;
+      --surface-soft: #f4faf7;
+      --line: #e2e8f0;
+      --line-eco: #bbf7d0;
+      --ink: #0f172a;
+      --ink-muted: #64748b;
+      --eco: #059669;
+      --eco-dark: #047857;
+      --eco-soft: #d1fae5;
+      --teal: #0d9488;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --violet: #7c3aed;
+      --violet-soft: #ede9fe;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 14px 36px rgba(5, 150, 105, 0.12), 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.12), transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding: 18px 14px 28px;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Error Banner */
+    #error-banner {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 92vw;
+      background: #9f1239;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 10000;
+      box-shadow: 0 8px 20px rgba(159, 18, 57, 0.35);
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100vh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: var(--shadow);
+      overflow-x: clip;
+    }
+
+    @media (min-width: 600px) {
+      .app-shell {
+        min-height: calc(100vh - 46px);
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+      }
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #059669 0%, #0d9488 55%, #0284c7 100%);
+      color: #ffffff;
+      padding: 16px 16px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      .app-header {
+        border-top-left-radius: var(--radius-xl);
+        border-top-right-radius: var(--radius-xl);
+      }
+    }
+
+    .app-header::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      right: -50px;
+      top: -60px;
+      background: rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s, background 0.15s;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Main Content */
+    .app-main {
+      flex: 1;
+      padding: 14px 14px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-card-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--line-eco);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .row-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Dashboard Card */
+    .hero-card {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      right: -35px;
+      bottom: -45px;
+      background: rgba(16, 185, 129, 0.18);
+      pointer-events: none;
+    }
+
+    .hero-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .hero-name {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 2px;
+      color: #ffffff;
+    }
+
+    .stat-val.eco { color: #34d399; }
+    .stat-val.amber { color: #fbbf24; }
+    .stat-val.sky { color: #38bdf8; }
+
+    .tier-wrap {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+      z-index: 1;
+    }
+
+    .tier-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .tier-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34d399, #2dd4bf, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .hero-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 11px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.12s, filter 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-eco {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #ffffff;
+    }
+
+    .btn-sky {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #ffffff;
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #ffffff;
+    }
+
+    .btn-violet {
+      background: linear-gradient(135deg, #7c3aed, #6366f1);
+      color: #ffffff;
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, #e11d48, #f43f5e);
+      color: #ffffff;
+    }
+
+    .btn-soft {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid var(--line);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      color: #ffffff;
+    }
+
+    /* Inputs */
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--eco);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 7px;
+      margin-top: 7px;
+    }
+
+    /* Filter Chips */
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #475569;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .chip.active {
+      background: var(--eco);
+      border-color: var(--eco);
+      color: #ffffff;
+    }
+
+    .chip.active-teal {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .chip.active-amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+
+    /* Badges */
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .cat-electric { background: #fef3c7; color: #92400e; }
+    .cat-water { background: #e0f2fe; color: #075985; }
+    .cat-paper { background: #f3e8ff; color: #6b21a8; }
+    .cat-disposable { background: #ffe4e6; color: #9f1239; }
+    .cat-transport { background: #d1fae5; color: #065f46; }
+
+    .pts-badge {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+
+    .guide-badge {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+
+    .count-badge {
+      background: var(--eco-soft);
+      color: var(--eco-dark);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Custom Scroll Areas */
+    .scroll-wrap {
+      position: relative;
+    }
+
+    .custom-scroll {
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #6ee7b7 #f1f5f9;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #6ee7b7;
+      border-radius: 999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+
+    #todo-list {
+      max-height: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-height: 760px) {
+      #todo-list {
+        max-height: 440px;
+      }
+    }
+
+    #cal-detail-items {
+      max-height: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .scroll-fade {
+      position: absolute;
+      left: 0;
+      right: 6px;
+      bottom: 0;
+      height: 34px;
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0));
+      pointer-events: none;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      transition: opacity 0.2s;
+    }
+
+    .scroll-hint {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--eco);
+      padding-top: 6px;
+    }
+
+    /* Todo Item */
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+    }
+
+    .todo-item:hover {
+      border-color: #a7f3d0;
+      background: #fafffc;
+    }
+
+    .todo-item.done {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      opacity: 0.78;
+    }
+
+    .todo-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--eco);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .todo-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .todo-item.done .todo-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .todo-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .icon-del {
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 8px;
+      opacity: 0.55;
+      transition: opacity 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .icon-del:hover {
+      opacity: 1;
+      background: var(--rose-soft);
+    }
+
+    /* Calendar Styles */
+    .cal-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .cal-stat {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .cal-stat-label {
+      font-size: 10px;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .cal-stat-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-weekdays span:first-child { color: var(--rose); }
+    .cal-weekdays span:last-child { color: var(--sky); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1.05;
+      border-radius: 11px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+      position: relative;
+    }
+
+    .cal-cell:active {
+      transform: scale(0.94);
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cal-cell.selected {
+      outline: 2.5px solid var(--sky);
+      outline-offset: 1px;
+    }
+
+    .cal-cell.today .cal-day-num {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .heat-0 { background: #f8fafc; color: #334155; }
+    .heat-1 { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+    .heat-2 { background: #6ee7b7; color: #064e3b; border-color: #34d399; }
+    .heat-3 { background: #059669; color: #ffffff; border-color: #047857; }
+
+    .heat-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .cal-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .cal-star {
+      color: #f59e0b;
+      font-size: 9px;
+    }
+
+    .cal-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 6px;
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .cal-cnt {
+      font-size: 9px;
+      font-weight: 900;
+      opacity: 0.9;
+    }
+
+    .cat-dist-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .cat-dist-item {
+      display: grid;
+      grid-template-columns: 74px 1fr 34px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .dist-bar-bg {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .dist-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Ranking List */
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .rank-item.me {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+      border: 2px solid var(--eco);
+    }
+
+    .rank-pos {
+      width: 28px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* Segmented Tabs & Shop Grid */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-tab.active {
+      background: #ffffff;
+      color: var(--eco-dark);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    @media (min-width: 440px) {
+      .shop-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .shop-card {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 9px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .shop-card:hover {
+      border-color: #6ee7b7;
+    }
+
+    .shop-card.equipped {
+      border: 2px solid var(--eco);
+      background: #f0fdf4;
+    }
+
+    .rar-badge {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    .rar-common { background: #e2e8f0; color: #334155; }
+    .rar-rare { background: #dbeafe; color: #1d4ed8; }
+    .rar-epic { background: #ede9fe; color: #6d28d9; }
+    .rar-legend { background: linear-gradient(135deg, #fef08a, #fbcfe8); color: #9a3412; }
+
+    /* Title Badges */
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    /* Avatar + Border System (14 Borders) */
+    .av-frame {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .av-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .av-inner svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .av-crown {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 16px;
+      pointer-events: none;
+      z-index: 3;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+    }
+
+    .av-sparkle {
+      position: absolute;
+      inset: -4px;
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    @keyframes spinBorder {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    @keyframes pulseNeon {
+      0%, 100% { box-shadow: 0 0 6px rgba(16, 185, 129, 0.65), 0 0 14px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.95), 0 0 22px rgba(56, 189, 248, 0.75); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.4; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .fr-none { padding: 2px; background: #e2e8f0; }
+    .fr-leaf { padding: 3px; background: linear-gradient(135deg, #22c55e, #059669); }
+    .fr-sky { padding: 3px; background: linear-gradient(135deg, #38bdf8, #0284c7); }
+    .fr-gold { padding: 4px; background: linear-gradient(135deg, #fef08a, #f59e0b, #b45309); }
+    .fr-rose { padding: 3.5px; background: linear-gradient(135deg, #fda4af, #e11d48); }
+    .fr-violet { padding: 3.5px; background: linear-gradient(135deg, #c4b5fd, #7c3aed, #4c1d95); }
+    .fr-sunset { padding: 4px; background: linear-gradient(135deg, #fb923c, #f43f5e, #a855f7); }
+    .fr-ocean { padding: 4px; background: linear-gradient(135deg, #67e8f9, #0ea5e9, #1d4ed8); }
+    .fr-mint { padding: 3.5px; background: linear-gradient(135deg, #99f6e4, #14b8a6, #047857); }
+    .fr-cyber { padding: 4px; background: linear-gradient(135deg, #22d3ee, #34d399, #818cf8); animation: pulseNeon 2s ease-in-out infinite; }
+    .fr-aurora { padding: 4px; background: conic-gradient(from 0deg, #34d399, #22d3ee, #818cf8, #e879f9, #34d399); animation: spinBorder 6s linear infinite; }
+    .fr-rainbow { padding: 4.5px; background: conic-gradient(from 0deg, #ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444); animation: spinBorder 3.5s linear infinite; }
+    .fr-starlight { padding: 4px; background: linear-gradient(135deg, #312e81, #4f46e5, #fde047); box-shadow: 0 0 12px rgba(250, 204, 21, 0.5); }
+    .fr-crown { padding: 4.5px; background: linear-gradient(135deg, #fef08a, #f59e0b, #d97706, #fef08a); box-shadow: 0 0 14px rgba(245, 158, 11, 0.65); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+    }
+
+    @media (min-width: 600px) {
+      .bottom-nav {
+        border-bottom-left-radius: var(--radius-xl);
+        border-bottom-right-radius: var(--radius-xl);
+      }
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 2px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .nav-btn .nav-ico {
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .nav-btn.active {
+      color: var(--eco);
+      background: #ecfdf5;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    #guide-modal {
+      z-index: 120;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      background: #ffffff;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      animation: modalPop 0.18s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { transform: translateY(10px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: #f8fafc;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Guide Modal Sections */
+    .guide-box {
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+
+    .guide-steps { background: #ecfdf5; border: 1px solid #a7f3d0; }
+    .guide-tips { background: #fef9c3; border: 1px solid #fde047; }
+    .guide-effect { background: #e0f2fe; border: 1px solid #7dd3fc; }
+
+    .guide-box h4 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .guide-box ol, .guide-box p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .guide-box ol {
+      padding-left: 18px;
+    }
+
+    /* Avatar Studio */
+    .studio-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+      border: 1px solid var(--line-eco);
+      border-radius: var(--radius-lg);
+      margin-bottom: 12px;
+    }
+
+    .part-tabs {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .part-tabs::-webkit-scrollbar { display: none; }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .opt-btn {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .opt-btn.active {
+      background: var(--eco-soft);
+      border-color: var(--eco);
+      color: var(--eco-dark);
+    }
+
+    .swatch-btn {
+      height: 30px;
+      border-radius: 9px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2.5px var(--eco);
+      transform: scale(1.06);
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .slot-card {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 7px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 9000;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Studio Promo Banner */
+    .studio-banner {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="error-banner" class="hidden"></div>
+
+  <div class="app-shell">
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <h1 class="brand-title">🌱 에코 포인트</h1>
+          <p class="brand-sub">자원 절약 투두 리스트 & 실천 기록 캘린더</p>
+        </div>
+        <div class="header-actions">
+          <button class="pill-btn" onclick="openStudioModal()">🎨 아바타</button>
+          <button class="pill-btn" id="header-checkin-btn" onclick="doDailyCheckin()">⭐ 출석 +50P</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Area -->
+    <main class="app-main">
+      <!-- ==================== TAB 1: 할 일 ==================== -->
+      <section id="tab-todos" style="display:flex;flex-direction:column;gap:12px;">
+        <!-- Hero Dashboard -->
+        <div class="hero-card">
+          <div class="hero-profile">
+            <div id="hero-avatar" style="cursor:pointer;" onclick="openStudioModal()" title="아바타 꾸미기"></div>
+            <div class="hero-info">
+              <div class="hero-name-row">
+                <span class="hero-name" id="hero-name">에코러</span>
+                <span id="hero-title-badge"></span>
+              </div>
+              <div style="font-size:11px;color:#cbd5e1;font-weight:700;" id="hero-tier-text">🌱 씨앗 · 다음 등급까지 100P</div>
+            </div>
+          </div>
+
+          <div class="stats-grid-4">
+            <div class="stat-box">
+              <div class="stat-label">오늘 완료</div>
+              <div class="stat-val eco" id="stat-today-done">0건</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">보유 P</div>
+              <div class="stat-val amber" id="stat-avail-pts">0P</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">누적 P</div>
+              <div class="stat-val" id="stat-total-pts">0P</div>
+            </div>
+            <div class="stat-box" style="cursor:pointer;" onclick="switchTab('ranking')">
+              <div class="stat-label">내 랭킹</div>
+              <div class="stat-val sky" id="stat-rank">-위</div>
+            </div>
+          </div>
+
+          <div class="tier-wrap">
+            <div class="row-between" style="font-size:10.5px;color:#cbd5e1;font-weight:700;">
+              <span id="tier-left-label">씨앗 등급</span>
+              <span id="tier-right-label">0%</span>
+            </div>
+            <div class="tier-bar-bg">
+              <div class="tier-bar-fill" id="tier-bar-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="hero-btns">
+            <button class="btn btn-amber" id="dash-checkin-btn" onclick="doDailyCheckin()">⭐ 출석 +50P</button>
+            <button class="btn btn-violet" onclick="openAiModal()">✨ AI 추천</button>
+            <button class="btn btn-sky" onclick="openPresetsModal()">📋 추천 미션</button>
+          </div>
+        </div>
+
+        <!-- Add Mission Form -->
+        <div class="section-card-soft">
+          <div class="section-head" style="margin-bottom:8px;">
+            <h2 class="section-title">➕ 새 자원 절약 미션 추가</h2>
+          </div>
+          <form onsubmit="addTodo(event)">
+            <input type="text" id="todo-title-input" class="input" placeholder="예: 텀블러 사용하기, 대기전력 차단하기" required />
+            <div class="form-grid-2">
+              <select id="todo-cat-input" class="select">
+                <option value="electric">⚡ 전기</option>
+                <option value="water">💧 물</option>
+                <option value="paper">📄 종이</option>
+                <option value="disposable">♻️ 일회용품</option>
+                <option value="transport">🚲 교통</option>
+              </select>
+              <input type="number" id="todo-pts-input" class="input" value="30" min="5" max="500" step="5" required placeholder="포인트" />
+            </div>
+            <button type="submit" class="btn btn-eco" style="width:100%;margin-top:8px;">미션 추가하기</button>
+          </form>
+        </div>
+
+        <!-- Todo List Card -->
+        <div class="section-card">
+          <div class="section-head">
+            <h2 class="section-title">
+              오늘의 자원 절약 리스트
+              <span class="count-badge" id="todo-count-badge">0개</span>
+            </h2>
+            <span style="font-size:10.5px;color:var(--ink-muted);font-weight:700;">항목 클릭 시 방법 보기</span>
+          </div>
+
+          <div class="chip-row" id="todo-filter-row" style="margin-bottom:10px;">
+            <button class="chip active" data-cat="all" onclick="setTodoFilter('all')">전체</button>
+            <button class="chip" data-cat="electric" onclick="setTodoFilter('electric')">⚡ 전기</button>
+            <button class="chip" data-cat="water" onclick="setTodoFilter('water')">💧 물</button>
+            <button class="chip" data-cat="paper" onclick="setTodoFilter('paper')">📄 종이</button>
+            <button class="chip" data-cat="disposable" onclick="setTodoFilter('disposable')">♻️ 일회용품</button>
+            <button class="chip" data-cat="transport" onclick="setTodoFilter('transport')">🚲 교통</button>
+          </div>
+
+          <div class="scroll-wrap">
+            <div id="todo-list" class="custom-scroll"></div>
+            <div id="todo-scroll-fade" class="scroll-fade hidden"></div>
+          </div>
+          <div id="todo-scroll-hint" class="scroll-hint hidden">↓ 아래로 스크롤해서 항목을 더 볼 수 있어요</div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 캘린더 ==================== -->
+      <section id="tab-calendar" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="section-card">
+          <div class="row-between">
+            <div class="row-center" style="gap:6px;">
+              <button class="btn btn-outline" style="padding:6px 10px;" onclick="shiftMonth(-1)">‹</button>
+              <strong id="cal-month-label" style="font-size:15px;min-width:96px;text-align:center;"></strong>
+              <button class="btn btn-outline" style="padding:6px 10px;" onclick="shiftMonth(1)">›</button>
+            </div>
+            <div class="row-center" style="gap:6px;">
+              <button class="btn btn-soft" style="padding:6px 9px;font-size:11px;" onclick="goTodayMonth()">오늘</button>
+              <button class="btn btn-rose hidden" id="clear-sample-btn" style="padding:6px 9px;font-size:11px;" onclick="clearSampleHistory()">샘플 기록 지우기</button>
+            </div>
+          </div>
+
+          <div class="cal-stats-grid">
+            <div class="cal-stat">
+              <div class="cal-stat-label">실천한 날</div>
+              <div class="cal-stat-val" id="cal-stat-days">0일</div>
+            </div>
+            <div class="cal-stat">
+              <div class="cal-stat-label">이번 달 완료</div>
+              <div class="cal-stat-val" style="color:var(--eco);" id="cal-stat-cnt">0건</div>
+            </div>
+            <div class="cal-stat">
+              <div class="cal-stat-label">획득 포인트</div>
+              <div class="cal-stat-val" style="color:var(--amber);" id="cal-stat-pts">0P</div>
+            </div>
+            <div class="cal-stat">
+              <div class="cal-stat-label">연속 실천</div>
+              <div class="cal-stat-val" style="color:var(--rose);" id="cal-stat-streak">🔥 0일</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Heatmap Grid -->
+        <div class="section-card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h2 class="section-title">🗓️ 월별 실천 잔디</h2>
+            <span class="row-center" style="gap:4px;font-size:10px;color:var(--ink-muted);font-weight:700;">
+              적음
+              <span class="heat-swatch heat-0"></span>
+              <span class="heat-swatch heat-1"></span>
+              <span class="heat-swatch heat-2"></span>
+              <span class="heat-swatch heat-3"></span>
+              많음
+            </span>
+          </div>
+          <div class="cal-weekdays">
+            <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <!-- Selected Date Detail -->
+        <div class="section-card">
+          <div class="section-head">
+            <h2 class="section-title" id="cal-detail-title">📅 날짜 선택</h2>
+            <button class="btn btn-eco" style="padding:6px 10px;font-size:11px;" onclick="openManualLogModal()">+ 이 날짜에 기록 추가</button>
+          </div>
+          <div class="scroll-wrap">
+            <div id="cal-detail-items" class="custom-scroll"></div>
+            <div id="cal-scroll-fade" class="scroll-fade hidden"></div>
+          </div>
+          <div id="cal-scroll-hint" class="scroll-hint hidden">↓ 아래로 스크롤해서 기록을 더 볼 수 있어요</div>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);">
+            <div class="row-between" style="margin-bottom:6px;">
+              <strong style="font-size:12px;">📝 그날의 한 줄 에코 일기</strong>
+              <span id="diary-saved-indicator" style="font-size:10.5px;color:var(--eco);font-weight:800;"></span>
+            </div>
+            <div class="row-center">
+              <input type="text" id="cal-diary-input" class="input" placeholder="오늘 어떤 자원 절약이 기억에 남나요?" />
+              <button class="btn btn-sky" onclick="saveDiary()">저장</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Distribution -->
+        <div class="section-card">
+          <h2 class="section-title">📊 이번 달 카테고리 분포</h2>
+          <div class="cat-dist-row" id="cal-cat-dist"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 랭킹 ==================== -->
+      <section id="tab-ranking" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="section-card">
+          <div class="section-head">
+            <h2 class="section-title">🏆 실시간 포인트 랭킹</h2>
+            <span class="count-badge" id="rank-my-summary">내 순위 -위</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:11.5px;color:var(--ink-muted);font-weight:600;">
+            누적 포인트(totalPoints) 기준으로 정렬됩니다. 상점에서 포인트를 써도 순위와 등급은 떨어지지 않아요!
+          </p>
+          <div id="ranking-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: 상점 ==================== -->
+      <section id="tab-shop" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="studio-banner" onclick="openStudioModal()">
+          <div>
+            <div style="font-size:14px;font-weight:900;">🎨 나만의 아바타 만들기 스튜디오</div>
+            <div style="font-size:11px;opacity:0.9;margin-top:2px;">8가지 파츠 조합 · 3개 슬롯 저장 · 무료/포인트 소품</div>
+          </div>
+          <span style="background:rgba(255,255,255,0.22);padding:6px 10px;border-radius:999px;font-size:11px;font-weight:900;">열기 →</span>
+        </div>
+
+        <div class="section-card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h2 class="section-title">🛍️ 포인트 상점</h2>
+            <span class="mini-badge pts-badge" style="font-size:12px;padding:4px 10px;">보유: <span id="shop-avail-pts">0P</span></span>
+          </div>
+
+          <div class="seg-tabs" id="shop-seg-tabs" style="margin-bottom:10px;"></div>
+          <div class="chip-row hidden" id="shop-avatar-filter" style="margin-bottom:10px;">
+            <button class="chip active-teal" data-af="all" onclick="setShopAvatarFilter('all')">전체 (22)</button>
+            <button class="chip" data-af="basic" onclick="setShopAvatarFilter('basic')">기본 (2)</button>
+            <button class="chip" data-af="drawing" onclick="setShopAvatarFilter('drawing')">손그림 (2)</button>
+            <button class="chip" data-af="animal" onclick="setShopAvatarFilter('animal')">동물 친구 (10)</button>
+            <button class="chip" data-af="nature" onclick="setShopAvatarFilter('nature')">자연·캐릭터 (8)</button>
+          </div>
+          <div class="shop-grid" id="shop-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: 프로필 ==================== -->
+      <section id="tab-profile" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="section-card" style="text-align:center;">
+          <div id="prof-avatar" style="display:flex;justify-content:center;margin-bottom:8px;"></div>
+          <div id="prof-title" style="margin-bottom:4px;"></div>
+          <div id="prof-name" style="font-size:18px;font-weight:900;">에코러</div>
+          <div id="prof-tier" style="font-size:12px;color:var(--eco);font-weight:800;margin-top:2px;">🌱 씨앗</div>
+          <div id="prof-mode-text" style="font-size:11px;color:var(--ink-muted);margin-top:4px;font-weight:700;"></div>
+
+          <div class="stats-grid-4" style="grid-template-columns:repeat(3,1fr);margin-top:12px;">
+            <div class="cal-stat">
+              <div class="cal-stat-label">총 완료</div>
+              <div class="cal-stat-val" style="color:var(--eco);" id="prof-done">0건</div>
+            </div>
+            <div class="cal-stat">
+              <div class="cal-stat-label">연속 실천</div>
+              <div class="cal-stat-val" style="color:var(--rose);" id="prof-streak">🔥 0일</div>
+            </div>
+            <div class="cal-stat">
+              <div class="cal-stat-label">누적 포인트</div>
+              <div class="cal-stat-val" style="color:var(--amber);" id="prof-total-pts">0P</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px;">
+            <button class="btn btn-teal" onclick="openStudioModal()">🎨 아바타 스튜디오</button>
+            <button class="btn btn-outline" id="prof-toggle-mode-btn" onclick="toggleAvatarMode()">모드 전환</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title" style="margin-bottom:8px;">✏️ 닉네임 변경</h2>
+          <div class="row-center">
+            <input type="text" id="prof-nick-input" class="input" maxlength="12" placeholder="닉네임 (최대 12자)" />
+            <button class="btn btn-eco" onclick="saveNickname()">저장</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title" style="margin-bottom:8px;">🎒 보유 아이템 빠른 장착</h2>
+          <div class="seg-tabs" id="prof-seg-tabs" style="margin-bottom:10px;"></div>
+          <div class="shop-grid" id="prof-grid"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="row-between">
+            <div>
+              <div style="font-size:13px;font-weight:900;color:var(--rose);">데이터 초기화</div>
+              <div style="font-size:11px;color:var(--ink-muted);">모든 기록, 포인트, 꾸미기 정보를 초기화합니다.</div>
+            </div>
+            <button class="btn btn-rose" onclick="openModal('reset-modal')">초기화</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="todos" onclick="switchTab('todos')"><span class="nav-ico">✅</span>할 일</button>
+      <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')"><span class="nav-ico">📅</span>캘린더</button>
+      <button class="nav-btn" data-tab="ranking" onclick="switchTab('ranking')"><span class="nav-ico">🏆</span>랭킹</button>
+      <button class="nav-btn" data-tab="shop" onclick="switchTab('shop')"><span class="nav-ico">🛍️</span>상점</button>
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="nav-ico">👤</span>프로필</button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Guide Modal -->
+  <div id="guide-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'guide-modal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="guide-modal-title">📖 자원 절약 방법 가이드</h3>
+        <button class="modal-close" onclick="closeModal('guide-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="row-center" style="margin-bottom:10px;flex-wrap:wrap;" id="guide-modal-badges"></div>
+        <div class="guide-box guide-steps">
+          <h4>✅ 단계별 실천 방법</h4>
+          <ol id="guide-steps-list"></ol>
+        </div>
+        <div class="guide-box guide-tips">
+          <h4>💡 생활 속 꿀팁</h4>
+          <p id="guide-tips-text"></p>
+        </div>
+        <div class="guide-box guide-effect">
+          <h4>🌍 자원 보호 효과</h4>
+          <p id="guide-effect-text"></p>
+        </div>
+        <button class="btn btn-violet" id="guide-ai-btn" style="width:100%;" onclick="generateAiGuideForCurrent()">✨ AI 맞춤 절약법 자세히 보기</button>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-eco" id="guide-action-btn" style="flex:1;"></button>
+        <button class="btn btn-soft" onclick="closeModal('guide-modal')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Presets Modal (stays open on add) -->
+  <div id="presets-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'presets-modal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">📋 추천 에코 미션 보기</h3>
+        <button class="modal-close" onclick="closeModal('presets-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 10px;font-size:11.5px;color:var(--ink-muted);font-weight:700;">
+          여러 미션을 연속으로 눌러도 창이 닫히지 않아요! 미션을 누르면 절약 방법도 볼 수 있어요.
+        </p>
+        <div id="presets-list" class="custom-scroll" style="display:flex;flex-direction:column;gap:8px;max-height:56vh;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-eco" style="width:100%;" onclick="closeModal('presets-modal')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Recommendation Modal -->
+  <div id="ai-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'ai-modal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">✨ AI 자원 절약 실천 추천</h3>
+        <button class="modal-close" onclick="closeModal('ai-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="chip-row" id="ai-cat-chips" style="margin-bottom:10px;">
+          <button class="chip active" data-ac="all" onclick="setAiCat('all')">전체</button>
+          <button class="chip" data-ac="electric" onclick="setAiCat('electric')">⚡ 전기</button>
+          <button class="chip" data-ac="water" onclick="setAiCat('water')">💧 물</button>
+          <button class="chip" data-ac="paper" onclick="setAiCat('paper')">📄 종이</button>
+          <button class="chip" data-ac="disposable" onclick="setAiCat('disposable')">♻️ 일회용품</button>
+          <button class="chip" data-ac="transport" onclick="setAiCat('transport')">🚲 교통</button>
+        </div>
+        <p style="margin:0 0 6px;font-size:11px;color:var(--ink-muted);font-weight:700;">
+          미션을 누르면 절약 방법을 미리 볼 수 있어요.
+        </p>
+        <div id="ai-status-msg" style="font-size:11px;color:var(--ink-muted);font-weight:700;margin-bottom:8px;"></div>
+        <div id="ai-recs-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-violet" style="flex:1;" onclick="runAiRecommendations()">🔄 새로 추천</button>
+        <button class="btn btn-eco" style="flex:1;" onclick="addAllAiRecs()">모두 추가</button>
+        <button class="btn btn-soft" onclick="closeModal('ai-modal')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Calendar Log Modal -->
+  <div id="manual-log-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'manual-log-modal')">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-head">
+        <h3 class="modal-title">📝 <span id="manual-log-date-label"></span> 기록 추가</h3>
+        <button class="modal-close" onclick="closeModal('manual-log-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="manual-log-form" onsubmit="submitManualLog(event)" style="display:flex;flex-direction:column;gap:9px;">
+          <input type="text" id="manual-title" class="input" placeholder="실천한 자원 절약 내용" required />
+          <select id="manual-cat" class="select">
+            <option value="electric">⚡ 전기</option>
+            <option value="water">💧 물</option>
+            <option value="paper">📄 종이</option>
+            <option value="disposable">♻️ 일회용품</option>
+            <option value="transport">🚲 교통</option>
+          </select>
+          <input type="number" id="manual-pts" class="input" value="30" min="5" max="500" step="5" required />
+          <button type="submit" class="btn btn-eco" style="margin-top:4px;">기록 저장하기</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avatar Studio Modal -->
+  <div id="studio-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'studio-modal')">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-head">
+        <h3 class="modal-title">🎨 나만의 아바타 만들기 스튜디오</h3>
+        <button class="modal-close" onclick="closeModal('studio-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="studio-preview">
+          <div id="studio-preview-avatar"></div>
+          <div class="row-center" style="flex-wrap:wrap;justify-content:center;">
+            <label style="font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="studio-frame-toggle" checked onchange="renderStudioPreview()" style="accent-color:var(--eco);" />
+              현재 테두리 함께 보기
+            </label>
+            <button class="btn btn-amber" style="padding:5px 10px;font-size:11px;" onclick="randomizeStudio()">🎲 랜덤 조합</button>
+          </div>
+        </div>
+
+        <div class="part-tabs" id="studio-part-tabs"></div>
+        <div id="studio-part-controls" style="min-height:110px;"></div>
+
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
+          <strong style="font-size:12px;">💾 보관함 슬롯 (3개)</strong>
+          <div class="slot-grid" id="studio-slots"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-eco" style="flex:1;" onclick="applyStudioToProfile()">✨ 프로필에 적용</button>
+        <button class="btn btn-soft" onclick="closeModal('studio-modal')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div id="reset-modal" class="modal-backdrop" onclick="handleBackdropClick(event, 'reset-modal')">
+    <div class="modal-card" style="max-width:340px;">
+      <div class="modal-head">
+        <h3 class="modal-title">⚠️ 데이터 초기화</h3>
+        <button class="modal-close" onclick="closeModal('reset-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:13px;line-height:1.5;">
+          정말 모든 투두 기록, 캘린더 기록, 포인트, 구매한 아이템, 아바타 슬롯을 초기화할까요?
+        </p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeModal('reset-modal')">취소</button>
+        <button class="btn btn-rose" style="flex:1;" onclick="confirmReset()">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. 안전한 저장소 래퍼 & 전역 오류 방어 (memStore 폴백)
+      // =====================================================================
+      var STORAGE_KEY = 'eco_point_todo_v3_full';
+      var memStore = {};
+
+      function safeGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+        }
+      }
+
+      function safeSet(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          memStore[key] = value;
+        }
+      }
+
+      function safeRemove(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          delete memStore[key];
+        }
+      }
+
+      function showErrorBanner(msg) {
+        var b = document.getElementById('error-banner');
+        if (!b) return;
+        b.textContent = msg;
+        b.classList.remove('hidden');
+        setTimeout(function () { b.classList.add('hidden'); }, 4500);
+      }
+
+      window.onerror = function (msg) {
+        showErrorBanner('일시적인 스크립트 오류가 감지되었습니다 (' + String(msg).slice(0, 50) + ').');
+        return false;
+      };
+
+      // =====================================================================
+      // 2. 고유 ID 카운터 & 로컬 날짜 유틸 (toISOString 미사용)
+      // =====================================================================
+      var _uidSeq = 1;
+      function uid(prefix) {
+        _uidSeq += 1;
+        return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + _uidSeq;
+      }
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function toDateKey(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function todayKey() {
+        return toDateKey(new Date());
+      }
+
+      function parseDateKey(dk) {
+        var p = dk.split('-');
+        return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      }
+
+      function formatDateKo(dk) {
+        var d = parseDateKey(dk);
+        var w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+        return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + w + ')';
+      }
+
+      function addDaysKey(dk, delta) {
+        var d = parseDateKey(dk);
+        d.setDate(d.getDate() + delta);
+        return toDateKey(d);
+      }
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normTitle(s) {
+        return String(s || '').replace(/\s+/g, '').toLowerCase();
+      }
+
+      // =====================================================================
+      // 3. 상수 데이터 (카테고리, 등급, 35개 에코 미션, 아바타 20, 테두리 14, 타이틀 14)
+      // =====================================================================
+      var CATEGORIES = {
+        electric: { label: '전기', emoji: '⚡', cls: 'cat-electric', color: '#f59e0b' },
+        water: { label: '물', emoji: '💧', cls: 'cat-water', color: '#0ea5e9' },
+        paper: { label: '종이', emoji: '📄', cls: 'cat-paper', color: '#a855f7' },
+        disposable: { label: '일회용품', emoji: '♻️', cls: 'cat-disposable', color: '#f43f5e' },
+        transport: { label: '교통', emoji: '🚲', cls: 'cat-transport', color: '#10b981' }
+      };
+
+      var RANKS = [
+        { name: '씨앗', emoji: '🌱', min: 0, max: 150 },
+        { name: '새싹', emoji: '🌿', min: 150, max: 400 },
+        { name: '나무', emoji: '🌳', min: 400, max: 800 },
+        { name: '숲 지킴이', emoji: '🌲', min: 800, max: 1400 },
+        { name: '지구 영웅', emoji: '🌍', min: 1400, max: Infinity }
+      ];
+
+      // 기본 샘플 5개 + 추천 미션 10개 + 추가 AI 스마트 풀 20개 = 총 35개
+      var ECO_LIBRARY = [
+        // 샘플 5개
+        { id: 'm1', sample: true, preset: false, category: 'disposable', title: '텀블러 사용하기', points: 30,
+          steps: ['외출 전 깨끗이 씻은 텀블러를 가방에 챙깁니다.', '카페나 정수기 이용 시 일회용 컵 대신 텀블러를 사용합니다.', '귀가 후 바로 세척해 다음 날도 쓸 수 있게 말려둡니다.'],
+          tips: '가방 문고리 옆에 텀블러를 두면 잊지 않고 챙기기 쉬워요.', effect: '일회용 컵과 플라스틱 빨대 쓰레기를 크게 줄일 수 있습니다.' },
+        { id: 'm2', sample: true, preset: false, category: 'electric', title: '안 쓰는 콘센트 뽑기', points: 25,
+          steps: ['충전이 끝난 휴대폰·노트북 충전기를 확인합니다.', 'TV, 전자레인지 등 자주 안 쓰는 기기 플러그를 뽑거나 멀티탭을 끕니다.', '자기 전 1분 대기전력 점검 루틴을 만듭니다.'],
+          tips: '개별 스위치 멀티탭을 쓰면 플러그를 뽑지 않고도 쉽게 차단돼요.', effect: '가정 내 낭비되는 대기전력을 효과적으로 절약할 수 있습니다.' },
+        { id: 'm3', sample: true, preset: false, category: 'water', title: '양치컵 사용하기', points: 20,
+          steps: ['양치 전 개인 컵에 물을 80% 정도 받습니다.', '양치하는 동안 수도꼭지를 완전히 잠급니다.', '받은 물로 깔끔하게 헹굽니다.'],
+          tips: '가족 각자 색이 다른 양치컵을 쓰면 위생적이고 실천율도 올라가요.', effect: '양치 1회당 흐르는 수돗물 낭비를 크게 줄일 수 있습니다.' },
+        { id: 'm4', sample: true, preset: false, category: 'paper', title: '종이 영수증 대신 전자영수증', points: 20,
+          steps: ['자주 가는 마트·편의점 앱의 전자영수증 옵션을 켭니다.', '결제 시 "영수증은 안 주셔도 돼요"라고 말합니다.', '필요한 내역은 앱에서 확인하고 관리합니다.'],
+          tips: '카드사 앱에서도 문자·전자영수증 설정을 한 번에 할 수 있어요.', effect: '불필요한 감열지 영수증 폐기물과 종이 자원 낭비를 막아줍니다.' },
+        { id: 'm5', sample: true, preset: false, category: 'transport', title: '가까운 거리 걸어서 이동하기', points: 35,
+          steps: ['1~2km 이내 가까운 거리는 차량 대신 도보를 선택합니다.', '편한 신발을 신고 10~15분 산책하듯 이동합니다.', '이동 중 발견한 동네 풍경을 즐기며 건강도 챙깁니다.'],
+          tips: '버스 한두 정거장 앞에서 내려 걸으면 매일 실천하기 쉬워요.', effect: '에너지 사용을 줄이고 건강한 생활 습관까지 만들 수 있습니다.' },
+
+        // 추천 미션 10개 (preset: true)
+        { id: 'm6', sample: false, preset: true, category: 'electric', title: '모니터 밝기 20% 낮추기', points: 20,
+          steps: ['PC나 스마트폰 디스플레이 설정을 엽니다.', '밝기를 현재보다 20% 낮추고 자동 밝기를 켭니다.', '10분 이상 자리를 비울 땐 절전 모드로 전환합니다.'],
+          tips: '다크 모드를 함께 쓰면 배터리 수명도 길어지고 눈도 편안해요.', effect: '전자기기 전력 소비를 줄이고 배터리 효율을 높여줍니다.' },
+        { id: 'm7', sample: false, preset: true, category: 'water', title: '샤워 시간 2분 줄이기', points: 30,
+          steps: ['비누칠·샴푸하는 동안 샤워기 물을 잠급니다.', '좋아하는 노래 2곡 길이로 샤워 타이머를 맞춥니다.', '샤워 후 물 온도를 확인해 불필요한 예열을 줄입니다.'],
+          tips: '절수형 샤워 헤드를 사용하면 수압은 유지하면서 물이 절약돼요.', effect: '매일 사용하는 생활 용수와 온수 에너지를 크게 아낄 수 있습니다.' },
+        { id: 'm8', sample: false, preset: true, category: 'disposable', title: '장바구니 챙겨 장보기', points: 30,
+          steps: ['현관이나 가방에 접이식 장바구니를 항상 넣어둡니다.', '마트·편의점 결제 시 비닐봉투 대신 장바구니에 담습니다.', '귀가 후 정리하고 바로 다시 가방에 넣어둡니다.'],
+          tips: '작은 에코백을 주머니에 넣어두면 갑작스런 쇼핑에도 든든해요.', effect: '분해되기 어려운 일회용 비닐봉투 사용을 획기적으로 줄입니다.' },
+        { id: 'm9', sample: false, preset: true, category: 'paper', title: '이면지 노트 만들어 사용하기', points: 25,
+          steps: ['한쪽만 인쇄된 깨끗한 A4 용지를 따로 모읍니다.', '4등분으로 접거나 집게로 묶어 메모 노트로 만듭니다.', '간단한 계산이나 메모는 이면지를 우선 사용합니다.'],
+          tips: '개인정보가 적힌 종이는 제외하고 깨끗한 문서만 모아주세요.', effect: '새 종이 소비를 줄이고 나무와 물 자원을 보호합니다.' },
+        { id: 'm10', sample: false, preset: true, category: 'transport', title: '엘리베이터 대신 계단 이용하기', points: 25,
+          steps: ['3~4층 이하 이동 시 엘리베이터 대신 계단으로 향합니다.', '무릎에 무리가 가지 않게 바른 자세로 올라갑니다.', '내려올 때도 가볍게 계단을 이용합니다.'],
+          tips: '스마트폰을 보지 않고 올라가면 안전하고 운동 효과도 좋아요.', effect: '건물 전력 소비를 줄이는 동시에 기초 체력도 기를 수 있습니다.' },
+        { id: 'm11', sample: false, preset: true, category: 'disposable', title: '배달 주문 시 일회용품 제외', points: 30,
+          steps: ['배달 앱 주문 화면에서 요청 사항을 확인합니다.', '"일회용 수저·포크 안 주셔도 돼요" 옵션을 체크합니다.', '집에 있는 다회용 식기로 맛있게 식사합니다.'],
+          tips: '앱 기본 설정을 일회용품 제외로 저장해두면 매번 편해요.', effect: '플라스틱 수저와 포장 폐기물 발생을 크게 줄여줍니다.' },
+        { id: 'm12', sample: false, preset: true, category: 'electric', title: '빈 방 조명 끄고 나오기', points: 20,
+          steps: ['방을 나올 때 습관적으로 스위치를 한 번 확인합니다.', '낮에는 커튼을 열어 자연광을 최대한 활용합니다.', '오래 쓰는 전구는 LED로 교체합니다.'],
+          tips: '스위치 옆에 귀여운 스티커를 붙여두면 가족 모두가 기억해요.', effect: '불필요한 조명 전력 낭비를 막고 에너지 효율을 높입니다.' },
+        { id: 'm13', sample: false, preset: true, category: 'water', title: '설거지물 받아서 헹구기', points: 30,
+          steps: ['설거지 전 음식물 찌꺼기와 기름을 키친타월로 닦습니다.', '설거지통에 물을 받아 세척하고 헹굼도 통을 활용합니다.', '기름기가 적은 그릇부터 순서대로 닦습니다.'],
+          tips: '쌀뜨물을 모아 기름진 그릇을 불리면 세제도 덜 쓰게 돼요.', effect: '흐르는 물로 설거지할 때보다 물 사용량을 크게 줄일 수 있습니다.' },
+        { id: 'm14', sample: false, preset: true, category: 'paper', title: '손수건 가지고 다니기', points: 25,
+          steps: ['외출 시 깨끗한 손수건을 주머니에 챙깁니다.', '손을 씻은 뒤 종이타월 대신 손수건으로 물기를 닦습니다.', '귀가 후 가볍게 세탁해 말려둡니다.'],
+          tips: '면 100% 소재는 흡수력이 좋아 종이타월 대용으로 최고예요.', effect: '화장실과 카페의 일회용 종이타월 소비를 줄일 수 있습니다.' },
+        { id: 'm15', sample: false, preset: true, category: 'transport', title: '자전거·대중교통 이용하기', points: 40,
+          steps: ['이동 경로의 버스·지하철 노선이나 공공자전거를 확인합니다.', '여유 있게 출발해 대중교통으로 이동합니다.', '환승 할인과 걷기까지 더해 똑똑하게 이동합니다.'],
+          tips: '교통카드 앱에 자주 쓰는 정류장을 즐겨찾기 해두세요.', effect: '자가용 운행을 줄여 에너지 절약과 대기질 개선에 기여합니다.' },
+
+        // AI 오프라인 스마트 추천용 추가 20개
+        { id: 'm16', category: 'electric', title: '냉장고 문 여닫는 횟수 줄이기', points: 25, steps: ['꺼낼 재료를 미리 생각한 뒤 한 번에 엽니다.', '냉장고 내부를 70% 이하로 정리해 잘 보이게 둡니다.', '문을 10초 이내로 닫습니다.'], tips: '칸별로 라벨을 붙여두면 찾는 시간이 줄어요.', effect: '냉기 손실을 막아 냉장고 전력 소비를 절약합니다.' },
+        { id: 'm17', category: 'electric', title: '에어컨·난방 적정 온도 유지', points: 35, steps: ['여름철엔 26도, 겨울철엔 20도 안팎으로 설정합니다.', '선풍기나 서큘레이터를 함께 사용해 공기를 순환시킵니다.', '창문 틈새를 점검해 냉난방 손실을 막습니다.'], tips: '얇은 가디건이나 무릎담요를 활용하면 훨씬 쾌적해요.', effect: '계절별 최대 전력 사용을 크게 낮출 수 있습니다.' },
+        { id: 'm18', category: 'electric', title: '세탁물 모아서 한 번에 돌리기', points: 30, steps: ['세탁물을 색상·소재별로 분리해 모아둡니다.', '세탁기 용량의 70~80%가 찼을 때 표준 코스로 돌립니다.', '가능하면 찬물 세탁 코스를 선택합니다.'], tips: '적정량 세제를 써야 헹굼 횟수와 전기 모두 줄어요.', effect: '세탁기 가동 횟수를 줄여 전기와 물을 동시에 아낍니다.' },
+        { id: 'm19', category: 'electric', title: '오래된 메일함 정리하기', points: 20, steps: ['광고성 메일과 대용량 첨부 메일을 검색합니다.', '불필요한 메일을 일괄 삭제하고 휴지통을 비웁니다.', '안 읽는 뉴스레터는 구독 취소합니다.'], tips: '주말 5분만 투자하면 메일함이 깔끔해져요.', effect: '데이터센터 저장공간과 서버 전력 사용을 줄일 수 있습니다.' },
+        { id: 'm20', category: 'water', title: '세수할 때 물 받아서 씻기', points: 20, steps: ['세면대에 깨끗한 물을 적당량 받습니다.', '비누칠하는 동안 수도꼭지를 잠급니다.', '받은 물로 마무리 헹굼을 합니다.'], tips: '미지근한 물은 온수 낭비 없이 빠르게 쓸 수 있어요.', effect: '매일 아침저녁 낭비되는 세면 용수를 절약합니다.' },
+        { id: 'm21', category: 'water', title: '쌀뜨물 화분·청소에 재활용하기', points: 25, steps: ['쌀 씻은 첫물은 버리고 두 번째 물을 통에 받습니다.', '화분에 주거나 기름진 설거지 애벌세척에 씁니다.', '싱크대 물때 제거에도 활용해 보세요.'], tips: '냉장 보관하면 하루 정도 신선하게 쓸 수 있어요.', effect: '버려지는 물을 재활용해 수자원 효율을 높입니다.' },
+        { id: 'm22', category: 'water', title: '변기 물탱크 절수 점검하기', points: 30, steps: ['물탱크 뚜껑을 열고 수위를 확인합니다.', '누수되는 소리가 나지 않는지 귀 기울여 봅니다.', '대·소변 레버가 있는 경우 구분해 사용합니다.'], tips: '물은 소변 시 소량 레버만 써도 크게 절약돼요.', effect: '가정 내 물 사용 비중이 큰 변기 용수를 줄여줍니다.' },
+        { id: 'm23', category: 'water', title: '채소 씻을 때 큰 볼 사용하기', points: 20, steps: ['흐르는 물 대신 큰 믹싱볼에 물을 받습니다.', '채소를 담가 흔들어 씻고 두 번에 나눠 헹굽니다.', '남은 물은 화분 물주기에 활용합니다.'], tips: '흙이 많은 채소는 먼저 털어내고 씻으면 물이 덜 들어요.', effect: '요리 준비 중 낭비되는 물을 효과적으로 줄입니다.' },
+        { id: 'm24', category: 'paper', title: '양면 인쇄 기본 설정하기', points: 25, steps: ['프린터 기본 설정에서 "양면 인쇄"를 선택합니다.', '인쇄 전 미리보기로 빈 페이지가 없는지 확인합니다.', '문서는 PDF로 공유해 불필요한 출력을 줄입니다.'], tips: '모아찍기(2쪽/4쪽)를 쓰면 종이가 더 절약돼요.', effect: '사무·학습용 종이 소비량을 절반 이하로 줄여줍니다.' },
+        { id: 'm25', category: 'paper', title: '종이 청구서 대신 모바일 청구서', points: 30, steps: ['통신사·관리비·카드사 앱에 로그인합니다.', '청구서 수령 방법을 이메일·모바일로 변경합니다.', '이전 종이 청구서 정보는 안전하게 파기합니다.'], tips: '포인트 혜택이나 할인 이벤트를 주는 곳도 많아요.', effect: '매달 반복되는 우편물과 종이 자원을 절약합니다.' },
+        { id: 'm26', category: 'paper', title: '도서관·전자책 적극 이용하기', points: 35, steps: ['읽고 싶은 책이 동네 도서관에 있는지 검색합니다.', '전자책 앱으로 대여하거나 도서관을 방문해 빌립니다.', '다 읽은 책은 기한 내 반납해 이웃과 나눕니다.'], tips: '신간 희망도서 신청 기능을 활용해 보세요.', effect: '새 책 인쇄에 필요한 종이와 자원을 아낄 수 있습니다.' },
+        { id: 'm27', category: 'paper', title: '종이컵 대신 개인 머그컵 쓰기', points: 25, steps: ['책상 위에 마음에 드는 머그컵을 둡니다.', '물이나 차를 마실 때마다 개인 컵만 사용합니다.', '퇴근·취침 전 깨끗이 헹궈 엎어둡니다.'], tips: '스테인리스 컵은 깨질 걱정 없이 오래 쓸 수 있어요.', effect: '하루 2~3개씩 버려지는 일회용 종이컵 쓰레기를 없앱니다.' },
+        { id: 'm28', category: 'disposable', title: '다회용 빨대 또는 컵째 마시기', points: 20, steps: ['음료를 받을 때 빨대를 빼고 받습니다.', '필요하면 실리콘·스텐 빨대를 챙겨 사용합니다.', '세척솔로 꼼꼼히 관리합니다.'], tips: '리드(뚜껑) 없이 마시면 플라스틱 사용이 더 줄어요.', effect: '작지만 재활용이 어려운 일회용 빨대 쓰레기를 막아줍니다.' },
+        { id: 'm29', category: 'disposable', title: '물티슈 대신 행주·걸레 쓰기', points: 25, steps: ['식탁이나 책상은 젖은 행주로 닦습니다.', '사용한 행주는 바로 헹궈 바람 잘 통하는 곳에 둡니다.', '주 1~2회 삶거나 세탁해 위생적으로 관리합니다.'], tips: '소창 행주는 잘 마르고 냄새가 적어 쓰기 편해요.', effect: '합성섬유로 만들어진 일회용 물티슈 폐기물을 줄입니다.' },
+        { id: 'm30', category: 'disposable', title: '포장 없는 리필 스테이션 이용', points: 40, steps: ['세제·샴푸 빈 용기를 깨끗이 씻어 말립니다.', '가까운 리필 스테이션이나 제로웨이스트 샵을 방문합니다.', '필요한 만큼만 덜어서 구매합니다.'], tips: '리필팩 구매부터 가볍게 시작해도 충분히 좋아요.', effect: '플라스틱 용기 신규 생산과 폐기를 획기적으로 줄입니다.' },
+        { id: 'm31', category: 'disposable', title: '투명 페트병 라벨 떼고 분리배출', points: 25, steps: ['내용물을 비우고 물로 가볍게 헹굽니다.', '비닐 라벨을 떼어 비닐류로 따로 배출합니다.', '찌그러뜨려 뚜껑을 닫은 뒤 투명 페트병함에 넣습니다.'], tips: '라벨이 쉽게 떼지는 무라벨 생수를 고르면 더 편해요.', effect: '고품질 재활용 원료로 다시 태어나 자원 순환을 돕습니다.' },
+        { id: 'm32', category: 'transport', title: '카풀 또는 동행 이동하기', points: 35, steps: ['같은 방향으로 가는 친구·동료가 있는지 확인합니다.', '함께 이동할 시간을 맞춰 차량 한 대로 출발합니다.', '도착 후 기분 좋게 감사 인사를 나눕니다.'], tips: '등하교·출퇴근길에 소소한 대화도 즐길 수 있어요.', effect: '도로 위 차량 운행 횟수와 에너지 소비를 줄입니다.' },
+        { id: 'm33', category: 'transport', title: '급출발·급가속 없는 에코드라이브', points: 30, steps: ['출발할 때 천천히 부드럽게 가속합니다.', '앞차와의 안전거리를 유지해 급제동을 줄입니다.', '신호 대기 중 정차 시간을 의식합니다.'], tips: '타이어 공기압을 적정 수준으로 유지하면 더 효율적이에요.', effect: '연료 소비를 줄이고 안전한 운전 습관을 만듭니다.' },
+        { id: 'm34', category: 'transport', title: '택배 합배송·묶음배송 선택하기', points: 25, steps: ['장바구니에 필요한 물건을 모아 한 번에 주문합니다.', '빠른 배송 대신 일반·묶음 배송을 선택합니다.', '포장재 최소화 옵션을 함께 체크합니다.'], tips: '당장 급하지 않은 생필품은 주 1회 몰아서 주문하세요.', effect: '배송 차량 운행과 과대 포장 쓰레기를 동시에 줄입니다.' },
+        { id: 'm35', category: 'transport', title: '가까운 로컬푸드·동네 가게 이용하기', points: 30, steps: ['장볼 품목 중 국내산·지역 농산물을 먼저 확인합니다.', '차량 이동 대신 동네 마트나 시장을 도보로 방문합니다.', '장바구니에 담아 불필요한 포장까지 함께 줄입니다.'], tips: '제철 식재료를 고르면 더 신선하고 맛도 좋아요.', effect: '장거리 운송 에너지를 줄이고 지역 환경 보호에 도움이 됩니다.' }
+      ];
+
+      // 프로필 사진 22종 (기본 2 + 손그림 2 + 동물 10 + 자연·캐릭터 8)
+      var AVATAR_DEFS = [
+        // basic (2)
+        { id: 'av_sprout', name: '새싹이', group: 'basic', price: 0, rarity: 'common', bg: '#d1fae5', kind: 'sprout' },
+        { id: 'av_smile', name: '미소 에코', group: 'basic', price: 0, rarity: 'common', bg: '#e0f2fe', kind: 'smile' },
+        // drawing (2) - 업로드된 손그림 프로필 사진 (각 100P)
+        { id: 'av_draw_sprout', name: '새싹 친구', group: 'drawing', price: 100, rarity: 'common', bg: '#ffffff', kind: 'draw_sprout' },
+        { id: 'av_draw_pets', name: '멍냥 친구들', group: 'drawing', price: 100, rarity: 'common', bg: '#ffffff', kind: 'draw_pets' },
+        // animal (10)
+        { id: 'av_cat', name: '에코 냥이', group: 'animal', price: 100, rarity: 'common', bg: '#fef3c7', kind: 'animal', body: '#fbbf24', ear: '#d97706', snout: '#fffbeb', shape: 'pointy' },
+        { id: 'av_dog', name: '멍멍 지킴이', group: 'animal', price: 100, rarity: 'common', bg: '#ffedd5', kind: 'animal', body: '#c28550', ear: '#854d0e', snout: '#fef3c7', shape: 'round' },
+        { id: 'av_rabbit', name: '풀잎 토끼', group: 'animal', price: 120, rarity: 'rare', bg: '#fce7f3', kind: 'animal', body: '#ffffff', ear: '#f9a8d4', snout: '#fdf2f8', shape: 'long' },
+        { id: 'av_bear', name: '숲속 곰돌이', group: 'animal', price: 120, rarity: 'rare', bg: '#fef9c3', kind: 'animal', body: '#92400e', ear: '#78350f', snout: '#fde68a', shape: 'round' },
+        { id: 'av_panda', name: '대나무 판다', group: 'animal', price: 150, rarity: 'rare', bg: '#dcfce7', kind: 'animal', body: '#ffffff', ear: '#1e293b', snout: '#f8fafc', shape: 'round', panda: true },
+        { id: 'av_frog', name: '연못 개구리', group: 'animal', price: 150, rarity: 'rare', bg: '#d1fae5', kind: 'animal', body: '#22c55e', ear: '#16a34a', snout: '#bbf7d0', shape: 'top' },
+        { id: 'av_penguin', name: '빙하 펭귄', group: 'animal', price: 180, rarity: 'epic', bg: '#e0f2fe', kind: 'penguin' },
+        { id: 'av_owl', name: '지혜 부엉이', group: 'animal', price: 180, rarity: 'epic', bg: '#ede9fe', kind: 'animal', body: '#7c3aed', ear: '#6d28d9', snout: '#f5f3ff', shape: 'pointy' },
+        { id: 'av_fox', name: '사막여우', group: 'animal', price: 220, rarity: 'epic', bg: '#fef3c7', kind: 'animal', body: '#f59e0b', ear: '#d97706', snout: '#fffbeb', shape: 'pointy' },
+        { id: 'av_otter', name: '물결 수달', group: 'animal', price: 240, rarity: 'legend', bg: '#cffafe', kind: 'animal', body: '#8b5a2b', ear: '#5c3a1a', snout: '#f3e5ab', shape: 'round' },
+        // nature (8)
+        { id: 'av_drop', name: '맑은 물방울', group: 'nature', price: 120, rarity: 'common', bg: '#e0f2fe', kind: 'drop' },
+        { id: 'av_sun', name: '햇살이', group: 'nature', price: 140, rarity: 'rare', bg: '#fef9c3', kind: 'sun' },
+        { id: 'av_cloud', name: '구름 요정', group: 'nature', price: 140, rarity: 'rare', bg: '#e0f2fe', kind: 'cloud' },
+        { id: 'av_flower', name: '민들레 꽃', group: 'nature', price: 160, rarity: 'rare', bg: '#fce7f3', kind: 'flower' },
+        { id: 'av_tree', name: '푸른 나무', group: 'nature', price: 180, rarity: 'epic', bg: '#dcfce7', kind: 'tree' },
+        { id: 'av_earth', name: '푸른 지구', group: 'nature', price: 250, rarity: 'legend', bg: '#dbeafe', kind: 'earth' },
+        { id: 'av_rainbow', name: '무지개 방울', group: 'nature', price: 280, rarity: 'legend', bg: '#f5f3ff', kind: 'rainbow' },
+        { id: 'av_star', name: '별빛 수호자', group: 'nature', price: 320, rarity: 'legend', bg: '#1e1b4b', kind: 'star' }
+      ];
+
+      // 테두리 14종
+      var BORDERS = [
+        { id: 'fr_none', name: '기본 테두리', cls: 'fr-none', price: 0, rarity: 'common' },
+        { id: 'fr_leaf', name: '초록 잎새', cls: 'fr-leaf', price: 60, rarity: 'common' },
+        { id: 'fr_sky', name: '맑은 하늘', cls: 'fr-sky', price: 60, rarity: 'common' },
+        { id: 'fr_mint', name: '민트 브리즈', cls: 'fr-mint', price: 90, rarity: 'common' },
+        { id: 'fr_rose', name: '로즈 블라썸', cls: 'fr-rose', price: 120, rarity: 'rare' },
+        { id: 'fr_gold', name: '골드 링', cls: 'fr-gold', price: 150, rarity: 'rare' },
+        { id: 'fr_violet', name: '바이올렛', cls: 'fr-violet', price: 150, rarity: 'rare' },
+        { id: 'fr_ocean', name: '깊은 바다', cls: 'fr-ocean', price: 180, rarity: 'epic' },
+        { id: 'fr_sunset', name: '노을 그라데이션', cls: 'fr-sunset', price: 200, rarity: 'epic' },
+        { id: 'fr_cyber', name: '네온 에코 펄스', cls: 'fr-cyber', price: 240, rarity: 'epic' },
+        { id: 'fr_aurora', name: '오로라 회전', cls: 'fr-aurora', price: 280, rarity: 'legend' },
+        { id: 'fr_starlight', name: '별빛 반짝임', cls: 'fr-starlight', price: 300, rarity: 'legend', sparkle: true },
+        { id: 'fr_rainbow', name: '무지개 프리즘', cls: 'fr-rainbow', price: 350, rarity: 'legend' },
+        { id: 'fr_crown', name: '황금 왕관 에디션', cls: 'fr-crown', price: 420, rarity: 'legend', crown: true, sparkle: true }
+      ];
+
+      // 타이틀 배지 14종
+      var TITLES = [
+        { id: 'tt_beginner', name: '에코 입문자', bg: '#e2e8f0', color: '#334155', price: 0, rarity: 'common' },
+        { id: 'tt_tumbler', name: '텀블러 마스터', bg: '#d1fae5', color: '#065f46', price: 80, rarity: 'common' },
+        { id: 'tt_plug', name: '콘센트 사냥꾼', bg: '#fef3c7', color: '#92400e', price: 80, rarity: 'common' },
+        { id: 'tt_water', name: '물방울 수호자', bg: '#e0f2fe', color: '#075985', price: 100, rarity: 'rare' },
+        { id: 'tt_paper', name: '나무 지킴이', bg: '#dcfce7', color: '#166534', price: 100, rarity: 'rare' },
+        { id: 'tt_walk', name: '튼튼 두발러', bg: '#ffedd5', color: '#9a3412', price: 120, rarity: 'rare' },
+        { id: 'tt_zero', name: '제로웨이스트', bg: '#f3e8ff', color: '#6b21a8', price: 150, rarity: 'rare' },
+        { id: 'tt_rider', name: '바람 라이더', bg: '#cffafe', color: '#155e75', price: 160, rarity: 'epic' },
+        { id: 'tt_minimal', name: '미니멀리스트', bg: '#f1f5f9', color: '#0f172a', price: 180, rarity: 'epic' },
+        { id: 'tt_streak', name: '꾸준함의 아이콘', bg: '#ffe4e6', color: '#9f1239', price: 200, rarity: 'epic' },
+        { id: 'tt_ai', name: '스마트 에코러', bg: '#e0e7ff', color: '#3730a3', price: 220, rarity: 'epic' },
+        { id: 'tt_forest', name: '푸른 숲의 친구', bg: 'linear-gradient(135deg,#bbf7d0,#99f6e4)', color: '#064e3b', price: 260, rarity: 'legend' },
+        { id: 'tt_legend', name: '지구 수비대장', bg: 'linear-gradient(135deg,#fef08a,#fed7aa)', color: '#9a3412', price: 320, rarity: 'legend' },
+        { id: 'tt_hero', name: '전설의 에코히어로', bg: 'linear-gradient(135deg,#ddd6fe,#fbcfe8)', color: '#581c87', price: 400, rarity: 'legend' }
+      ];
+
+      // 경쟁 에코러 7명
+      var RIVALS = [
+        { id: 'r1', name: '지구지킴이민수', points: 1180, avatar: 'av_earth', frame: 'fr_crown', title: 'tt_hero' },
+        { id: 'r2', name: '초록달빛', points: 860, avatar: 'av_panda', frame: 'fr_rainbow', title: 'tt_legend' },
+        { id: 'r3', name: '텀블러요정', points: 610, avatar: 'av_rabbit', frame: 'fr_aurora', title: 'tt_forest' },
+        { id: 'r4', name: '절전마스터', points: 430, avatar: 'av_owl', frame: 'fr_cyber', title: 'tt_plug' },
+        { id: 'r5', name: '물방울하나', points: 290, avatar: 'av_drop', frame: 'fr_ocean', title: 'tt_water' },
+        { id: 'r6', name: '자전거여행자', points: 195, avatar: 'av_fox', frame: 'fr_sunset', title: 'tt_rider' },
+        { id: 'r7', name: '새싹러지훈', points: 90, avatar: 'av_cat', frame: 'fr_leaf', title: 'tt_beginner' }
+      ];
+
+      // 아바타 스튜디오 파츠 옵션 (8가지 파츠)
+      var STUDIO_BGS = ['#d1fae5', '#e0f2fe', '#fef3c7', '#fce7f3', '#ede9fe', '#ffedd5', '#dcfce7', '#cffafe', '#f1f5f9', '#fee2e2', '#1e293b', '#312e81'];
+      var STUDIO_FACE_SHAPES = [{ k: 'round', l: '둥근형' }, { k: 'oval', l: '계란형' }, { k: 'square', l: '각진형' }];
+      var STUDIO_SKINS = ['#ffe4d1', '#ffd7ba', '#f5cba7', '#e8b892', '#d4a373', '#c68642', '#8d5524', '#f8fafc'];
+      var STUDIO_HAIRS = [
+        { k: 'short', l: '숏컷' }, { k: 'bob', l: '단발' }, { k: 'long', l: '긴머리' },
+        { k: 'curly', l: '곱슬' }, { k: 'bun', l: '똥머리' }, { k: 'pony', l: '포니테일' },
+        { k: 'spiky', l: '삐죽' }, { k: 'part', l: '가르마' }, { k: 'hood', l: '후드' }, { k: 'bald', l: '민머리' }
+      ];
+      var STUDIO_HAIR_COLORS = ['#1e293b', '#3f2e21', '#6b4423', '#a16207', '#dc2626', '#db2777', '#7c3aed', '#0284c7', '#059669', '#e2e8f0'];
+      var STUDIO_EYES = [
+        { k: 'dot', l: '동글' }, { k: 'smile', l: '눈웃음' }, { k: 'wink', l: '윙크' }, { k: 'sparkle', l: '초롱' },
+        { k: 'calm', l: '차분' }, { k: 'happy', l: '반달' }, { k: 'cat', l: '고양이' }, { k: 'cool', l: '시크' }
+      ];
+      var STUDIO_MOUTHS = [
+        { k: 'smile', l: '미소' }, { k: 'grin', l: '활짝' }, { k: 'cat', l: '냥입' }, { k: 'o', l: '오!' },
+        { k: 'calm', l: '무표정' }, { k: 'tongue', l: '메롱' }, { k: 'kiss', l: '쪽' }
+      ];
+      var STUDIO_BLUSHES = [{ k: 'none', l: '없음' }, { k: 'pink', l: '핑크' }, { k: 'peach', l: '피치' }, { k: 'berry', l: '베리' }];
+      var STUDIO_OUTFITS = [
+        { k: 'tee', l: '티셔츠' }, { k: 'hoodie', l: '후드티' }, { k: 'collar', l: '카라티' },
+        { k: 'sweater', l: '니트' }, { k: 'overall', l: '멜빵' }, { k: 'scarf', l: '머플러' }
+      ];
+      var STUDIO_OUTFIT_COLORS = ['#10b981', '#0ea5e9', '#f59e0b', '#f43f5e', '#8b5cf6', '#334155', '#ec4899', '#f8fafc'];
+      var STUDIO_GLASSES = [
+        { k: 'none', l: '없음' }, { k: 'round', l: '동글안경' }, { k: 'square', l: '사각안경' },
+        { k: 'sun', l: '선글라스' }, { k: 'star', l: '별안경' }, { k: 'half', l: '반무테' }
+      ];
+      var STUDIO_ACCESSORIES = [
+        { k: 'none', l: '없음', price: 0 }, { k: 'sprout', l: '새싹', price: 0 }, { k: 'flower', l: '꽃핀', price: 0 },
+        { k: 'ribbon', l: '리본', price: 0 }, { k: 'cap', l: '모자', price: 0 }, { k: 'halo', l: '천사링', price: 0 },
+        { k: 'earring', l: '귀걸이', price: 0 }, { k: 'leaf', l: '잎사귀', price: 0 }, { k: 'star', l: '별핀', price: 0 },
+        { k: 'heart', l: '하트', price: 0 },
+        { k: 'headphone', l: '헤드폰', price: 150 }, { k: 'crown', l: '황금왕관', price: 250 }
+      ];
+
+      // =====================================================================
+      // 4. 인라인 SVG 생성기 (uid()로 gradient/clipPath ID 충돌 방지)
+      // =====================================================================
+      function renderPresetSVG(id) {
+        var a = AVATAR_DEFS.find(function (x) { return x.id === id; }) || AVATAR_DEFS[0];
+        var inner = '';
+
+        if (a.kind === 'sprout') {
+          inner = '<ellipse cx="50" cy="70" rx="28" ry="18" fill="#92400e"/>' +
+            '<path d="M50 56 V36" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>' +
+            '<path d="M50 40 C34 26 24 38 38 46 Z" fill="#22c55e"/>' +
+            '<path d="M50 38 C66 22 76 34 62 44 Z" fill="#16a34a"/>' +
+            '<circle cx="42" cy="70" r="3" fill="#fff"/><circle cx="58" cy="70" r="3" fill="#fff"/>' +
+            '<path d="M46 76 Q50 80 54 76" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+        } else if (a.kind === 'smile') {
+          inner = '<circle cx="50" cy="52" r="30" fill="#fde047"/>' +
+            '<circle cx="40" cy="48" r="3.5" fill="#1e293b"/><circle cx="60" cy="48" r="3.5" fill="#1e293b"/>' +
+            '<circle cx="33" cy="56" r="4" fill="#fca5a5" opacity="0.7"/><circle cx="67" cy="56" r="4" fill="#fca5a5" opacity="0.7"/>' +
+            '<path d="M39 60 Q50 70 61 60" stroke="#1e293b" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+        } else if (a.kind === 'penguin') {
+          inner = '<ellipse cx="50" cy="58" rx="28" ry="32" fill="#1e293b"/>' +
+            '<ellipse cx="50" cy="64" rx="19" ry="22" fill="#ffffff"/>' +
+            '<circle cx="41" cy="46" r="3.2" fill="#fff"/><circle cx="59" cy="46" r="3.2" fill="#fff"/>' +
+            '<circle cx="41" cy="46" r="1.5" fill="#0f172a"/><circle cx="59" cy="46" r="1.5" fill="#0f172a"/>' +
+            '<polygon points="44,52 56,52 50,60" fill="#f59e0b"/>';
+        } else if (a.kind === 'animal') {
+          var ears = '';
+          if (a.shape === 'pointy') {
+            ears = '<polygon points="24,42 30,18 45,35" fill="' + a.ear + '"/><polygon points="76,42 70,18 55,35" fill="' + a.ear + '"/>';
+          } else if (a.shape === 'long') {
+            ears = '<ellipse cx="36" cy="24" rx="8" ry="18" fill="' + a.body + '" stroke="' + a.ear + '" stroke-width="3"/><ellipse cx="64" cy="24" rx="8" ry="18" fill="' + a.body + '" stroke="' + a.ear + '" stroke-width="3"/>';
+          } else if (a.shape === 'top') {
+            ears = '<circle cx="34" cy="34" r="11" fill="' + a.ear + '"/><circle cx="66" cy="34" r="11" fill="' + a.ear + '"/>';
+          } else {
+            ears = '<circle cx="30" cy="32" r="11" fill="' + a.ear + '"/><circle cx="70" cy="32" r="11" fill="' + a.ear + '"/>';
+          }
+          var pandaPatch = a.panda ? '<ellipse cx="38" cy="52" rx="7" ry="6" fill="#1e293b"/><ellipse cx="62" cy="52" rx="7" ry="6" fill="#1e293b"/>' : '';
+          inner = ears +
+            '<circle cx="50" cy="56" r="28" fill="' + a.body + '"/>' +
+            pandaPatch +
+            '<ellipse cx="50" cy="64" rx="13" ry="10" fill="' + a.snout + '"/>' +
+            '<circle cx="39" cy="52" r="3" fill="' + (a.panda ? '#fff' : '#1e293b') + '"/>' +
+            '<circle cx="61" cy="52" r="3" fill="' + (a.panda ? '#fff' : '#1e293b') + '"/>' +
+            '<circle cx="50" cy="61" r="3" fill="#1e293b"/>' +
+            '<path d="M45 67 Q50 71 55 67" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        } else if (a.kind === 'drop' || a.kind === 'rainbow') {
+          var gId = uid('dropg');
+          var defs = a.kind === 'rainbow'
+            ? '<defs><linearGradient id="' + gId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs>'
+            : '<defs><linearGradient id="' + gId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>';
+          inner = defs + '<path d="M50 18 C50 18 24 46 24 64 A26 26 0 0 0 76 64 C76 46 50 18 50 18 Z" fill="url(#' + gId + ')"/>' +
+            '<circle cx="41" cy="60" r="3" fill="#fff"/><circle cx="59" cy="60" r="3" fill="#fff"/>' +
+            '<path d="M45 69 Q50 73 55 69" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+        } else if (a.kind === 'sun') {
+          var rays = '';
+          for (var i = 0; i < 8; i++) {
+            var ang = (i * 45) * Math.PI / 180;
+            var x1 = 50 + Math.cos(ang) * 28, y1 = 50 + Math.sin(ang) * 28;
+            var x2 = 50 + Math.cos(ang) * 39, y2 = 50 + Math.sin(ang) * 39;
+            rays += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>';
+          }
+          inner = rays + '<circle cx="50" cy="50" r="22" fill="#facc15"/><circle cx="43" cy="48" r="2.6" fill="#78350f"/><circle cx="57" cy="48" r="2.6" fill="#78350f"/><path d="M44 56 Q50 61 56 56" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+        } else if (a.kind === 'cloud') {
+          inner = '<path d="M30 66 H72 A14 14 0 0 0 70 38 A18 18 0 0 0 36 34 A15 15 0 0 0 30 66 Z" fill="#ffffff" stroke="#7dd3fc" stroke-width="2"/>' +
+            '<circle cx="43" cy="52" r="2.6" fill="#0f172a"/><circle cx="59" cy="52" r="2.6" fill="#0f172a"/><path d="M47 58 Q51 61 55 58" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        } else if (a.kind === 'flower') {
+          inner = '<circle cx="50" cy="28" r="13" fill="#f472b6"/><circle cx="72" cy="44" r="13" fill="#f9a8d4"/>' +
+            '<circle cx="64" cy="68" r="13" fill="#f472b6"/><circle cx="36" cy="68" r="13" fill="#f9a8d4"/>' +
+            '<circle cx="28" cy="44" r="13" fill="#f472b6"/><circle cx="50" cy="50" r="14" fill="#fde047"/>' +
+            '<circle cx="45" cy="48" r="2" fill="#78350f"/><circle cx="55" cy="48" r="2" fill="#78350f"/>';
+        } else if (a.kind === 'tree') {
+          inner = '<rect x="44" y="62" width="12" height="22" rx="4" fill="#92400e"/>' +
+            '<circle cx="50" cy="40" r="22" fill="#22c55e"/><circle cx="35" cy="50" r="14" fill="#16a34a"/><circle cx="65" cy="50" r="14" fill="#16a34a"/>';
+        } else if (a.kind === 'earth') {
+          var eg = uid('earthc');
+          inner = '<defs><clipPath id="' + eg + '"><circle cx="50" cy="50" r="30"/></clipPath></defs>' +
+            '<circle cx="50" cy="50" r="30" fill="#0ea5e9"/>' +
+            '<g clip-path="url(#' + eg + ')">' +
+            '<path d="M24 38 Q42 32 48 48 Q38 62 24 58 Z" fill="#22c55e"/>' +
+            '<path d="M56 30 Q74 28 78 46 Q66 56 54 44 Z" fill="#22c55e"/>' +
+            '<path d="M46 66 Q66 64 70 80 L42 82 Z" fill="#16a34a"/>' +
+            '</g>';
+        } else if (a.kind === 'star') {
+          inner = '<polygon points="50,14 60,38 86,40 66,57 72,82 50,69 28,82 34,57 14,40 40,38" fill="#fde047"/>' +
+            '<circle cx="43" cy="50" r="2.8" fill="#312e81"/><circle cx="57" cy="50" r="2.8" fill="#312e81"/>' +
+            '<path d="M45 58 Q50 62 55 58" stroke="#312e81" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+        } else if (a.kind === 'draw_sprout') {
+          // 82_2.jpg 손그림 재현: 초록 새싹 + 동그란 얼굴 + 커다란 코·미소 + 사다리꼴 몸통
+          inner =
+            // 양팔 및 둥근 손
+            '<path d="M39.5 70.8 C32 69 27 65 22.8 65.2" stroke="#0b0b0b" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+            '<ellipse cx="20.2" cy="65.2" rx="3" ry="2.8" fill="#ffffff" stroke="#0b0b0b" stroke-width="2"/>' +
+            '<path d="M58.2 69.8 C65.5 67 70.5 64 75.2 62.2" stroke="#0b0b0b" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+            '<ellipse cx="77.8" cy="61.2" rx="3.1" ry="2.9" fill="#ffffff" stroke="#0b0b0b" stroke-width="2"/>' +
+            // 다리 및 발
+            '<path d="M43.8 82.3 C44.2 86.2 44.5 89 44.5 91.5" stroke="#0b0b0b" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+            '<path d="M44.6 90.5 C44.8 87.5 38.2 87.2 37.8 90.6 C37.5 93.4 44.4 93.5 44.6 90.5 Z" fill="#ffffff" stroke="#0b0b0b" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M54.2 82.5 C54.8 86 55.2 89.2 55.3 91.8" stroke="#0b0b0b" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+            '<path d="M55 92.2 C54.8 88.8 60.8 88.4 61.5 91.6 C61.8 92.9 55.2 93.4 55 92.2 Z" fill="#ffffff" stroke="#0b0b0b" stroke-width="2" stroke-linejoin="round"/>' +
+            // 사다리꼴 몸통
+            '<path d="M41 65.2 L36.8 82.2 L61.5 82.5 L56.5 65.2 Z" fill="#ffffff" stroke="#0b0b0b" stroke-width="2" stroke-linejoin="round"/>' +
+            // 동그란 머리
+            '<path d="M47 25 C60 24.5 70.5 33.5 70.5 45.5 C70.5 58 61 66.2 49 66.5 C36.5 66.8 27.5 57.5 27.5 45.5 C27.5 33.8 35.5 25.3 47 25 Z" fill="#ffffff" stroke="#0b0b0b" stroke-width="2.1" stroke-linejoin="round"/>' +
+            // 초록 새싹 줄기 및 양쪽 잎
+            '<path d="M46.5 25.2 C47.3 20.5 47.7 16.5 48.2 13.8" stroke="#76f347" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+            '<path d="M48.2 14.2 C43 10.2 33.5 8.5 31.2 12.6 C29.8 15.1 33.5 16.8 39 16.3 C43.5 15.9 46.5 15.2 48.2 14.2 Z" fill="#76f347"/>' +
+            '<path d="M48.2 14.2 C52 10.5 59.5 8 64.5 10 C67.2 11.1 65.5 13.8 60.2 15 C55.5 16 51 15.3 48.2 14.2 Z" fill="#76f347"/>' +
+            // 눈, 큰 코, 미소
+            '<circle cx="42.8" cy="40.5" r="1.35" fill="#0b0b0b"/>' +
+            '<circle cx="50.2" cy="39.5" r="1.35" fill="#0b0b0b"/>' +
+            '<path d="M47.5 42.5 C42 45 40 53 45.5 56 C49.5 58 53.5 56.5 56 54.2" stroke="#0b0b0b" stroke-width="2.1" fill="none" stroke-linecap="round"/>' +
+            '<path d="M52.5 60.2 C56.8 60.2 59.8 56.8 60.8 53.2" stroke="#0b0b0b" stroke-width="2.1" fill="none" stroke-linecap="round"/>';
+        } else if (a.kind === 'draw_pets') {
+          // 85_2.jpg 손그림 재현: 왼쪽 강아지·오른쪽 고양이 펜화 듀오
+          inner =
+            // 왼쪽 강아지 얼굴 & 축 처진 귀
+            '<path d="M13.5 43.5 C18 34.8 32.5 33 39 42.2 C41.7 46 41.3 52 38.3 53 C37 53.3 36 52 35.7 50.8" stroke="#1d211e" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M16.7 45.2 C12 44.8 9.7 50.2 12 53.6 C13.5 55.8 16 54.4 17.5 52.2" stroke="#1d211e" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M17.5 52.2 C15 60 19 66.8 26.5 66.8 C34 66.8 38 60.2 35.7 50.8" stroke="#1d211e" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="22.3" cy="48.5" r="0.95" fill="#1d211e"/>' +
+            '<circle cx="29.1" cy="48.2" r="0.95" fill="#1d211e"/>' +
+            '<ellipse cx="25.7" cy="52" rx="1.4" ry="1.1" fill="#1d211e"/>' +
+            '<path d="M25.7 53 C24.5 56.2 22.5 58.2 20.9 57.5" stroke="#1d211e" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+            '<path d="M25.7 53 C26.7 55.8 28.3 57.4 29.7 57.2" stroke="#1d211e" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+            '<path d="M23.6 56.2 C24.1 60.5 25.6 62.6 26.6 62.1 C27.8 61.5 28.4 59 28.1 56.5" stroke="#1d211e" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+            '<path d="M25.9 56.8 L26 60" stroke="#1d211e" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+            // 오른쪽 고양이 얼굴 & 뾰족 귀 & 긴 수염
+            '<path d="M53.5 46 C54 40 55.2 34.5 56.8 32.8 C58 31.5 61.2 38 63.5 41.2 C67.5 40.2 72.8 39.5 75.5 38.8 C77.5 35.2 79.8 31 81 30.8 C82.2 30.8 82.5 37.2 82.2 41.5" stroke="#1d211e" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M82.2 41.5 C86.8 47.2 86.5 58.5 80.8 63.5 C74 69.5 62 70.2 56.2 64 C51 58.5 51 48 53.5 43.5" stroke="#1d211e" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M56.8 42.2 C57.3 38.5 58 35.8 58.7 35.8 C59.5 35.8 60.6 39 61.5 41.5" stroke="#1d211e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M77.2 39.5 C78.2 36.8 79.2 34.8 79.8 34.8 C80.4 34.8 80.5 38.2 80.3 40.5" stroke="#1d211e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="64.2" cy="47.2" r="0.95" fill="#1d211e"/>' +
+            '<circle cx="71.1" cy="45.8" r="0.95" fill="#1d211e"/>' +
+            '<ellipse cx="67.8" cy="51.2" rx="1.4" ry="0.95" fill="#1d211e" transform="rotate(-22 67.8 51.2)"/>' +
+            '<path d="M61.5 48.5 C55.5 49.2 49.8 51.2 46.2 53.5" stroke="#1d211e" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+            '<path d="M59.8 53 C54.5 54.8 49.8 57 46.8 59" stroke="#1d211e" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+            '<path d="M74.5 47 C80.5 45.2 86.2 44.8 89.5 45.2" stroke="#1d211e" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+            '<path d="M75.2 51.5 C81.2 50.5 86.5 50 90.2 50.5" stroke="#1d211e" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+        }
+
+        return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="100" height="100" fill="' + a.bg + '"/>' + inner + '</svg>';
+      }
+
+      function renderCustomAvatarSVG(cfg) {
+        var c = cfg || defaultCustomAvatar();
+        var bg = c.bg || '#d1fae5';
+        var face = c.faceShape === 'square'
+          ? '<rect x="27" y="28" width="46" height="46" rx="14" fill="' + c.skin + '"/>'
+          : c.faceShape === 'oval'
+          ? '<ellipse cx="50" cy="51" rx="22" ry="26" fill="' + c.skin + '"/>'
+          : '<circle cx="50" cy="51" r="24" fill="' + c.skin + '"/>';
+
+        // Outfit
+        var outfit = '<path d="M20 100 Q24 72 50 72 Q76 72 80 100 Z" fill="' + c.outfitColor + '"/>';
+        if (c.outfit === 'collar') outfit += '<polygon points="40,74 50,84 60,74" fill="#fff"/>';
+        if (c.outfit === 'hoodie') outfit += '<path d="M36 74 Q50 86 64 74" stroke="rgba(255,255,255,0.65)" stroke-width="3" fill="none"/>';
+        if (c.outfit === 'overall') outfit += '<rect x="34" y="76" width="8" height="24" fill="#1e3a8a"/><rect x="58" y="76" width="8" height="24" fill="#1e3a8a"/><rect x="34" y="88" width="32" height="12" fill="#1e3a8a"/>';
+        if (c.outfit === 'scarf') outfit += '<rect x="30" y="71" width="40" height="10" rx="5" fill="#f43f5e"/>';
+        if (c.outfit === 'sweater') outfit += '<path d="M28 84 H72" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-dasharray="4 4"/>';
+
+        // Hair Back & Front
+        var hairBack = '', hairFront = '';
+        if (c.hair === 'long') hairBack = '<rect x="21" y="34" width="58" height="46" rx="20" fill="' + c.hairColor + '"/>';
+        if (c.hair === 'bob') hairBack = '<rect x="22" y="34" width="56" height="34" rx="16" fill="' + c.hairColor + '"/>';
+        if (c.hair === 'bun') hairBack = '<circle cx="50" cy="20" r="11" fill="' + c.hairColor + '"/>';
+        if (c.hair === 'pony') hairBack = '<ellipse cx="74" cy="40" rx="9" ry="18" fill="' + c.hairColor + '"/>';
+        if (c.hair === 'hood') hairBack = '<circle cx="50" cy="48" r="31" fill="' + c.outfitColor + '"/>';
+
+        if (c.hair !== 'bald' && c.hair !== 'hood') {
+          if (c.hair === 'curly') {
+            hairFront = '<circle cx="32" cy="30" r="10" fill="' + c.hairColor + '"/><circle cx="50" cy="25" r="12" fill="' + c.hairColor + '"/><circle cx="68" cy="30" r="10" fill="' + c.hairColor + '"/>';
+          } else if (c.hair === 'spiky') {
+            hairFront = '<polygon points="26,42 32,16 44,30 52,14 60,30 70,18 74,42 64,34 36,34" fill="' + c.hairColor + '"/>';
+          } else if (c.hair === 'part') {
+            hairFront = '<path d="M25 46 Q30 20 50 24 Q72 20 75 46 Q60 32 48 38 Q36 30 25 46 Z" fill="' + c.hairColor + '"/>';
+          } else {
+            hairFront = '<path d="M25 46 Q25 22 50 22 Q75 22 75 46 Q62 34 50 36 Q38 34 25 46 Z" fill="' + c.hairColor + '"/>';
+          }
+        }
+
+        // Blush
+        var blushCol = c.blush === 'pink' ? '#fda4af' : c.blush === 'peach' ? '#fdba74' : c.blush === 'berry' ? '#f472b6' : '';
+        var blush = blushCol ? '<circle cx="35" cy="57" r="4" fill="' + blushCol + '" opacity="0.65"/><circle cx="65" cy="57" r="4" fill="' + blushCol + '" opacity="0.65"/>' : '';
+
+        // Eyes
+        var eyes = '<circle cx="40" cy="50" r="3.2" fill="#0f172a"/><circle cx="60" cy="50" r="3.2" fill="#0f172a"/>';
+        if (c.eyes === 'smile' || c.eyes === 'happy') {
+          eyes = '<path d="M35 51 Q40 45 45 51" stroke="#0f172a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M55 51 Q60 45 65 51" stroke="#0f172a" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+        } else if (c.eyes === 'wink') {
+          eyes = '<circle cx="40" cy="50" r="3.2" fill="#0f172a"/><path d="M55 50 Q60 46 65 50" stroke="#0f172a" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+        } else if (c.eyes === 'sparkle') {
+          eyes = '<circle cx="40" cy="50" r="4" fill="#0f172a"/><circle cx="60" cy="50" r="4" fill="#0f172a"/><circle cx="39" cy="48.5" r="1.4" fill="#fff"/><circle cx="59" cy="48.5" r="1.4" fill="#fff"/>';
+        } else if (c.eyes === 'calm') {
+          eyes = '<line x1="36" y1="50" x2="44" y2="50" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/><line x1="56" y1="50" x2="64" y2="50" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>';
+        } else if (c.eyes === 'cat') {
+          eyes = '<ellipse cx="40" cy="50" rx="4" ry="2.6" fill="#0f172a"/><ellipse cx="60" cy="50" rx="4" ry="2.6" fill="#0f172a"/>';
+        } else if (c.eyes === 'cool') {
+          eyes = '<rect x="35" y="48" width="10" height="4" rx="2" fill="#0f172a"/><rect x="55" y="48" width="10" height="4" rx="2" fill="#0f172a"/>';
+        }
+
+        // Mouth
+        var mouth = '<path d="M44 61 Q50 66 56 61" stroke="#7c2d12" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+        if (c.mouth === 'grin') mouth = '<path d="M42 60 Q50 69 58 60 Z" fill="#f43f5e"/>';
+        else if (c.mouth === 'cat') mouth = '<path d="M44 61 Q47 64 50 61 Q53 64 56 61" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        else if (c.mouth === 'o') mouth = '<circle cx="50" cy="62" r="3.5" fill="#f43f5e"/>';
+        else if (c.mouth === 'calm') mouth = '<line x1="45" y1="62" x2="55" y2="62" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>';
+        else if (c.mouth === 'tongue') mouth = '<path d="M44 60 Q50 66 56 60" stroke="#7c2d12" stroke-width="2.2" fill="none"/><path d="M48 62 Q50 68 52 62" fill="#fb7185"/>';
+        else if (c.mouth === 'kiss') mouth = '<circle cx="50" cy="62" r="2.2" fill="#fb7185"/>';
+
+        // Glasses
+        var glasses = '';
+        if (c.glasses === 'round') glasses = '<circle cx="40" cy="50" r="8" fill="none" stroke="#1e293b" stroke-width="2"/><circle cx="60" cy="50" r="8" fill="none" stroke="#1e293b" stroke-width="2"/><line x1="48" y1="50" x2="52" y2="50" stroke="#1e293b" stroke-width="2"/>';
+        else if (c.glasses === 'square') glasses = '<rect x="32" y="43" width="15" height="13" rx="3" fill="none" stroke="#1e293b" stroke-width="2"/><rect x="53" y="43" width="15" height="13" rx="3" fill="none" stroke="#1e293b" stroke-width="2"/><line x1="47" y1="50" x2="53" y2="50" stroke="#1e293b" stroke-width="2"/>';
+        else if (c.glasses === 'sun') glasses = '<rect x="31" y="44" width="17" height="11" rx="4" fill="#0f172a"/><rect x="52" y="44" width="17" height="11" rx="4" fill="#0f172a"/><line x1="48" y1="48" x2="52" y2="48" stroke="#0f172a" stroke-width="2"/>';
+        else if (c.glasses === 'star') glasses = '<circle cx="40" cy="50" r="8" fill="rgba(250,204,21,0.25)" stroke="#eab308" stroke-width="2"/><circle cx="60" cy="50" r="8" fill="rgba(250,204,21,0.25)" stroke="#eab308" stroke-width="2"/>';
+        else if (c.glasses === 'half') glasses = '<path d="M32 50 H47 M53 50 H68 M47 50 H53" stroke="#475569" stroke-width="2.2"/>';
+
+        // Accessory
+        var acc = '';
+        if (c.accessory === 'sprout') acc = '<path d="M50 24 V12" stroke="#16a34a" stroke-width="3"/><path d="M50 15 C40 6 34 15 44 19 Z" fill="#22c55e"/><path d="M50 14 C60 6 66 14 56 18 Z" fill="#16a34a"/>';
+        else if (c.accessory === 'flower') acc = '<circle cx="68" cy="30" r="6" fill="#f472b6"/><circle cx="68" cy="30" r="2.5" fill="#fde047"/>';
+        else if (c.accessory === 'ribbon') acc = '<polygon points="40,24 50,28 40,32" fill="#f43f5e"/><polygon points="60,24 50,28 60,32" fill="#f43f5e"/><circle cx="50" cy="28" r="3" fill="#be123c"/>';
+        else if (c.accessory === 'cap') acc = '<path d="M24 34 Q50 12 76 34 Z" fill="#0284c7"/><rect x="22" y="31" width="56" height="6" rx="3" fill="#0369a1"/>';
+        else if (c.accessory === 'halo') acc = '<ellipse cx="50" cy="14" rx="18" ry="5" fill="none" stroke="#facc15" stroke-width="3.2"/>';
+        else if (c.accessory === 'earring') acc = '<circle cx="26" cy="58" r="3" fill="#facc15"/><circle cx="74" cy="58" r="3" fill="#facc15"/>';
+        else if (c.accessory === 'leaf') acc = '<path d="M62 24 C74 12 80 22 68 30 Z" fill="#10b981"/>';
+        else if (c.accessory === 'star') acc = '<polygon points="68,20 70,26 76,26 71,30 73,36 68,32 63,36 65,30 60,26 66,26" fill="#facc15"/>';
+        else if (c.accessory === 'heart') acc = '<path d="M68 28 C64 22 58 26 68 36 C78 26 72 22 68 28 Z" fill="#f43f5e"/>';
+        else if (c.accessory === 'headphone') acc = '<path d="M22 52 A28 28 0 0 1 78 52" fill="none" stroke="#334155" stroke-width="5"/><rect x="17" y="46" width="9" height="16" rx="4" fill="#0ea5e9"/><rect x="74" y="46" width="9" height="16" rx="4" fill="#0ea5e9"/>';
+        else if (c.accessory === 'crown') acc = '<polygon points="34,26 38,12 50,21 62,12 66,26" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>';
+
+        return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="100" height="100" fill="' + bg + '"/>' +
+          hairBack + outfit + face + blush + eyes + mouth + glasses + hairFront + acc +
+          '</svg>';
+      }
+
+      function renderAvatarWithBorder(svgHtml, frameId, sizePx) {
+        var f = BORDERS.find(function (b) { return b.id === frameId; }) || BORDERS[0];
+        var crown = f.crown
+          ? '<svg class="av-crown" viewBox="0 0 32 20"><polygon points="2,18 5,4 16,12 27,4 30,18" fill="#facc15" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+          : '';
+        var sparkle = f.sparkle
+          ? '<span class="av-sparkle" style="animation:twinkle 1.8s ease-in-out infinite;"><svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="6" cy="8" r="2" fill="#fde047"/><circle cx="35" cy="12" r="1.8" fill="#fff"/><circle cx="32" cy="34" r="2" fill="#fde047"/></svg></span>'
+          : '';
+        return '<div class="av-frame ' + f.cls + '" style="width:' + sizePx + 'px;height:' + sizePx + 'px;">' +
+          crown + sparkle + '<div class="av-inner">' + svgHtml + '</div></div>';
+      }
+
+      function titleBadgeHTML(titleId) {
+        var t = TITLES.find(function (x) { return x.id === titleId; }) || TITLES[0];
+        return '<span class="title-badge" style="background:' + t.bg + ';color:' + t.color + ';">' + esc(t.name) + '</span>';
+      }
+
+      function getUserAvatarSVG() {
+        if (state.profile.avatarMode === 'custom') {
+          return renderCustomAvatarSVG(state.profile.customAvatar);
+        }
+        return renderPresetSVG(state.profile.avatar);
+      }
+
+      // =====================================================================
+      // 5. 상태 관리 & 초기화 (포인트 이중 구조 + 샘플 캘린더 기록)
+      // =====================================================================
+      function defaultCustomAvatar() {
+        return {
+          bg: '#d1fae5', faceShape: 'round', skin: '#ffe4d1',
+          hair: 'short', hairColor: '#3f2e21', eyes: 'smile',
+          mouth: 'smile', blush: 'pink', outfit: 'tee', outfitColor: '#10b981',
+          glasses: 'none', accessory: 'sprout'
+        };
+      }
+
+      function createSampleHistory() {
+        var tk = todayKey();
+        var log = {};
+        var samples = [
+          { offset: -1, items: [{ title: '텀블러 사용하기', category: 'disposable', points: 30, libId: 'm1' }, { title: '양치컵 사용하기', category: 'water', points: 20, libId: 'm3' }], diary: '텀블러를 꼭 챙겨서 기분이 좋았어요!', checkin: true },
+          { offset: -2, items: [{ title: '안 쓰는 콘센트 뽑기', category: 'electric', points: 25, libId: 'm2' }, { title: '가까운 거리 걸어서 이동하기', category: 'transport', points: 35, libId: 'm5' }, { title: '이면지 노트 만들어 사용하기', category: 'paper', points: 25, libId: 'm9' }], diary: '퇴근길에 한 정거장 일찍 내려 걸었어요.', checkin: true },
+          { offset: -4, items: [{ title: '장바구니 챙겨 장보기', category: 'disposable', points: 30, libId: 'm8' }, { title: '종이 영수증 대신 전자영수증', category: 'paper', points: 20, libId: 'm4' }], diary: '', checkin: false },
+          { offset: -6, items: [{ title: '샤워 시간 2분 줄이기', category: 'water', points: 30, libId: 'm7' }, { title: '빈 방 조명 끄고 나오기', category: 'electric', points: 20, libId: 'm12' }], diary: '물 절약을 실천한 보람찬 하루!', checkin: true }
+        ];
+        samples.forEach(function (s) {
+          var dk = addDaysKey(tk, s.offset);
+          log[dk] = {
+            items: s.items.map(function (it) {
+              return { id: uid('smp'), libId: it.libId, title: it.title, category: it.category, points: it.points, sample: true };
+            }),
+            diary: s.diary,
+            checkin: s.checkin,
+            sample: true
+          };
+        });
+        return log;
+      }
+
+      function defaultState() {
+        var tk = todayKey();
+        return {
+          nickname: '에코러',
+          earnedPoints: 240,   // 샘플 누적 + 기본 시작 포인트
+          spentPoints: 0,      // 상점 및 아바타 스튜디오 소비 포인트
+          lastCheckinDate: '',
+          profile: {
+            avatarMode: 'preset',
+            avatar: 'av_sprout',
+            frame: 'fr_leaf',
+            title: 'tt_beginner',
+            customAvatar: defaultCustomAvatar()
+          },
+          owned: {
+            avatars: ['av_sprout', 'av_smile'],
+            frames: ['fr_none', 'fr_leaf'],
+            titles: ['tt_beginner'],
+            accessories: ['none', 'sprout', 'flower', 'ribbon', 'cap', 'halo', 'earring', 'leaf', 'star', 'heart']
+          },
+          studioSlots: [null, null, null],
+          todos: ECO_LIBRARY.filter(function (m) { return m.sample; }).map(function (m) {
+            return { id: uid('td'), libId: m.id, title: m.title, category: m.category, points: m.points, completed: false, customGuide: null };
+          }),
+          guideCache: {},
+          activityLog: createSampleHistory(),
+          hasSampleHistory: true,
+          lastDate: tk
+        };
+      }
+
+      var state = null;
+      var currentTab = 'todos';
+      var todoFilter = 'all';
+      var shopTab = 'avatar';
+      var shopAvatarFilter = 'all';
+      var profTab = 'avatar';
+      var calYear = new Date().getFullYear();
+      var calMonth = new Date().getMonth();
+      var selectedDate = todayKey();
+      var aiCat = 'all';
+      var lastAiRecs = [];
+      var currentGuideTarget = null;
+      var studioDraft = defaultCustomAvatar();
+      var studioPartTab = 'bg';
+
+      function loadState() {
+        var raw = safeGet(STORAGE_KEY);
+        if (!raw) {
+          state = defaultState();
+          saveState();
+          return;
+        }
+        try {
+          var parsed = JSON.parse(raw);
+          state = Object.assign(defaultState(), parsed);
+          if (!state.profile) state.profile = defaultState().profile;
+          if (!state.owned) state.owned = defaultState().owned;
+          if (!state.owned.accessories) state.owned.accessories = defaultState().owned.accessories;
+          if (!state.studioSlots) state.studioSlots = [null, null, null];
+          if (!state.activityLog) state.activityLog = {};
+          if (!state.guideCache) state.guideCache = {};
+        } catch (e) {
+          state = defaultState();
+          saveState();
+        }
+      }
+
+      function saveState() {
+        safeSet(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function getTotalPoints() {
+        return Math.max(0, Math.round(state.earnedPoints || 0));
+      }
+
+      function getAvailablePoints() {
+        return Math.max(0, getTotalPoints() - Math.round(state.spentPoints || 0));
+      }
+
+      function getRankInfo(pts) {
+        var idx = 0;
+        for (var i = 0; i < RANKS.length; i++) {
+          if (pts >= RANKS[i].min) idx = i;
+        }
+        var cur = RANKS[idx];
+        var isMax = cur.max === Infinity;
+        var next = isMax ? null : RANKS[idx + 1];
+        var pct = isMax ? 100 : Math.min(100, Math.round(((pts - cur.min) / (cur.max - cur.min)) * 100));
+        return { cur: cur, next: next, pct: pct, isMax: isMax };
+      }
+
+      function getMyRank() {
+        var myPts = getTotalPoints();
+        var list = RIVALS.map(function (r) { return r.points; }).concat([myPts]);
+        list.sort(function (a, b) { return b - a; });
+        return list.indexOf(myPts) + 1;
+      }
+
+      function getCompletedCount() {
+        var sum = 0;
+        Object.keys(state.activityLog).forEach(function (dk) {
+          var arr = (state.activityLog[dk] && state.activityLog[dk].items) || [];
+          sum += arr.length;
+        });
+        return sum;
+      }
+
+      function getStreak() {
+        var streak = 0;
+        var dk = todayKey();
+        var hasToday = (state.activityLog[dk] && state.activityLog[dk].items && state.activityLog[dk].items.length > 0) || (state.activityLog[dk] && state.activityLog[dk].checkin);
+        if (!hasToday) dk = addDaysKey(dk, -1);
+        for (var i = 0; i < 365; i++) {
+          var entry = state.activityLog[dk];
+          if (entry && ((entry.items && entry.items.length > 0) || entry.checkin)) {
+            streak += 1;
+            dk = addDaysKey(dk, -1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      // =====================================================================
+      // 6. 바닐라 Canvas 폭죽 효과 & 토스트
+      // =====================================================================
+      var confettiParticles = [];
+      var confettiRunning = false;
+
+      function burstConfetti() {
+        var canvas = document.getElementById('confetti-canvas');
+        if (!canvas || !canvas.getContext) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        var ctx = canvas.getContext('2d');
+        var colors = ['#10b981', '#0ea5e9', '#f59e0b', '#f43f5e', '#a855f7', '#facc15'];
+        for (var i = 0; i < 48; i++) {
+          confettiParticles.push({
+            x: canvas.width * 0.5 + (Math.random() - 0.5) * 160,
+            y: canvas.height * 0.58,
+            vx: (Math.random() - 0.5) * 11,
+            vy: -Math.random() * 12 - 4,
+            size: Math.random() * 6 + 4,
+            color: colors[i % colors.length],
+            rot: Math.random() * 360,
+            vr: (Math.random() - 0.5) * 14,
+            life: 70 + Math.random() * 25
+          });
+        }
+        if (confettiRunning) return;
+        confettiRunning = true;
+        (function step() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = confettiParticles.length - 1; i >= 0; i--) {
+            var p = confettiParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.32;
+            p.rot += p.vr;
+            p.life -= 1;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot * Math.PI / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+            if (p.life <= 0) confettiParticles.splice(i, 1);
+          }
+          if (confettiParticles.length > 0) requestAnimationFrame(step);
+          else confettiRunning = false;
+        })();
+      }
+
+      var _toastTimer = null;
+      window.showToast = function (msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(_toastTimer);
+        _toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+      };
+
+      // =====================================================================
+      // 7. 모달 & 탭 제어
+      // =====================================================================
+      window.openModal = function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      };
+
+      window.closeModal = function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      };
+
+      window.handleBackdropClick = function (event, id) {
+        if (event.target && event.target.id === id) window.closeModal(id);
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          var guideEl = document.getElementById('guide-modal');
+          if (guideEl && guideEl.classList.contains('open')) {
+            guideEl.classList.remove('open');
+            return;
+          }
+          var modals = document.querySelectorAll('.modal-backdrop.open');
+          modals.forEach(function (m) { m.classList.remove('open'); });
+        }
+      });
+
+      window.switchTab = function (tab) {
+        currentTab = tab;
+        var tabs = ['todos', 'calendar', 'ranking', 'shop', 'profile'];
+        tabs.forEach(function (t) {
+          var sec = document.getElementById('tab-' + t);
+          if (sec) sec.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        renderAll();
+      };
+
+      // =====================================================================
+      // 8. 출석 체크 & 스크롤 힌트 헬퍼
+      // =====================================================================
+      window.doDailyCheckin = function () {
+        var tk = todayKey();
+        if (state.lastCheckinDate === tk) {
+          showToast('오늘은 이미 출석 체크를 완료했어요!');
+          return;
+        }
+        var beforeRank = getRankInfo(getTotalPoints()).cur.name;
+        state.lastCheckinDate = tk;
+        state.earnedPoints += 50;
+        if (!state.activityLog[tk]) state.activityLog[tk] = { items: [], diary: '', checkin: true };
+        state.activityLog[tk].checkin = true;
+        saveState();
+        burstConfetti();
+        renderAll();
+        var afterRank = getRankInfo(getTotalPoints()).cur.name;
+        if (beforeRank !== afterRank) {
+          showToast('🎉 출석 +50P! [' + afterRank + '] 등급으로 승급했어요!');
+        } else {
+          showToast('⭐ 오늘 출석 체크 완료! +50P 적립되었어요!');
+        }
+      };
+
+      function updateScrollCue(listId, fadeId, hintId) {
+        var el = document.getElementById(listId);
+        var fade = document.getElementById(fadeId);
+        var hint = document.getElementById(hintId);
+        if (!el || !fade || !hint) return;
+        var canScroll = el.scrollHeight > el.clientHeight + 6;
+        var atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+        var show = canScroll && !atBottom;
+        fade.classList.toggle('hidden', !show);
+        hint.classList.toggle('hidden', !show);
+      }
+
+      // =====================================================================
+      // 9. 렌더링 함수들 (탭 1 ~ 탭 5)
+      // =====================================================================
+      function renderAll() {
+        renderHeaderAndHero();
+        renderTodoList(false);
+        if (currentTab === 'calendar') renderCalendar();
+        if (currentTab === 'ranking') renderRanking();
+        if (currentTab === 'shop') renderShop();
+        if (currentTab === 'profile') renderProfile();
+      }
+
+      function renderHeaderAndHero() {
+        var total = getTotalPoints();
+        var avail = getAvailablePoints();
+        var ri = getRankInfo(total);
+        var tk = todayKey();
+        var checkedIn = state.lastCheckinDate === tk;
+        var todayDone = (state.activityLog[tk] && state.activityLog[tk].items ? state.activityLog[tk].items.length : 0);
+
+        document.getElementById('header-checkin-btn').textContent = checkedIn ? '✅ 출석완료' : '⭐ 출석 +50P';
+        document.getElementById('dash-checkin-btn').textContent = checkedIn ? '✅ 출석완료' : '⭐ 출석 +50P';
+        document.getElementById('dash-checkin-btn').disabled = checkedIn;
+
+        document.getElementById('hero-avatar').innerHTML = renderAvatarWithBorder(getUserAvatarSVG(), state.profile.frame, 62);
+        document.getElementById('hero-name').textContent = state.nickname;
+        document.getElementById('hero-title-badge').innerHTML = titleBadgeHTML(state.profile.title);
+        document.getElementById('hero-tier-text').textContent = ri.isMax
+          ? ri.cur.emoji + ' ' + ri.cur.name + ' (최고 등급 달성!)'
+          : ri.cur.emoji + ' ' + ri.cur.name + ' · 다음 등급까지 ' + (ri.next.min - total) + 'P';
+
+        document.getElementById('stat-today-done').textContent = todayDone + '건';
+        document.getElementById('stat-avail-pts').textContent = avail.toLocaleString('ko-KR') + 'P';
+        document.getElementById('stat-total-pts').textContent = total.toLocaleString('ko-KR') + 'P';
+        document.getElementById('stat-rank').textContent = getMyRank() + '위';
+
+        document.getElementById('tier-left-label').textContent = ri.cur.emoji + ' ' + ri.cur.name + ' 등급';
+        document.getElementById('tier-right-label').textContent = ri.pct + '%';
+        document.getElementById('tier-bar-fill').style.width = ri.pct + '%';
+      }
+
+      window.setTodoFilter = function (cat) {
+        todoFilter = cat;
+        document.querySelectorAll('#todo-filter-row .chip').forEach(function (ch) {
+          var c = ch.getAttribute('data-cat');
+          ch.classList.remove('active', 'active-amber');
+          if (c === cat) ch.classList.add(c === 'electric' ? 'active-amber' : 'active');
+        });
+        renderTodoList(true);
+      };
+
+      function renderTodoList(scrollToTop) {
+        var box = document.getElementById('todo-list');
+        if (!box) return;
+        var prevScroll = box.scrollTop;
+        var items = todoFilter === 'all'
+          ? state.todos
+          : state.todos.filter(function (t) { return t.category === todoFilter; });
+
+        document.getElementById('todo-count-badge').textContent = items.length + '개';
+
+        if (!items.length) {
+          box.innerHTML = '<div class="empty-state">등록된 미션이 없습니다.<br>위 입력창이나 추천 미션에서 추가해보세요!</div>';
+        } else {
+          box.innerHTML = items.map(function (t) {
+            var cat = CATEGORIES[t.category] || CATEGORIES.electric;
+            return '<div class="todo-item ' + (t.completed ? 'done' : '') + '">' +
+              '<input type="checkbox" class="todo-check" ' + (t.completed ? 'checked' : '') + ' onclick="event.stopPropagation();" onchange="event.stopPropagation(); toggleTodo(\'' + t.id + '\');" />' +
+              '<div class="todo-body" onclick="openGuideForTodo(\'' + t.id + '\')">' +
+              '<div class="todo-title">' + esc(t.title) + '</div>' +
+              '<div class="todo-meta">' +
+              '<span class="mini-badge ' + cat.cls + '">' + cat.emoji + ' ' + cat.label + '</span>' +
+              '<span class="mini-badge pts-badge">+' + t.points + 'P</span>' +
+              '<span class="mini-badge guide-badge">📖 방법 보기</span>' +
+              '</div></div>' +
+              '<button class="icon-del" onclick="event.stopPropagation(); deleteTodo(\'' + t.id + '\');" title="삭제">🗑️</button>' +
+              '</div>';
+          }).join('');
+        }
+
+        if (scrollToTop) box.scrollTop = 0;
+        else box.scrollTop = prevScroll;
+
+        setTimeout(function () { updateScrollCue('todo-list', 'todo-scroll-fade', 'todo-scroll-hint'); }, 20);
+      }
+
+      window.addTodo = function (e) {
+        e.preventDefault();
+        var titleEl = document.getElementById('todo-title-input');
+        var catEl = document.getElementById('todo-cat-input');
+        var ptsEl = document.getElementById('todo-pts-input');
+        var title = titleEl.value.trim();
+        var pts = parseInt(ptsEl.value, 10) || 20;
+        if (!title) return;
+        state.todos.unshift({
+          id: uid('td'), libId: null, title: title, category: catEl.value, points: Math.max(5, pts), completed: false, customGuide: null
+        });
+        titleEl.value = '';
+        saveState();
+        renderAll();
+        renderTodoList(true);
+        showToast("'" + title + "' 미션을 추가했어요!");
+      };
+
+      window.toggleTodo = function (id) {
+        var t = state.todos.find(function (x) { return x.id === id; });
+        if (!t) return;
+        var tk = todayKey();
+        if (!state.activityLog[tk]) state.activityLog[tk] = { items: [], diary: '', checkin: false };
+
+        var beforeRank = getRankInfo(getTotalPoints()).cur.name;
+        t.completed = !t.completed;
+
+        if (t.completed) {
+          state.earnedPoints += t.points;
+          state.activityLog[tk].items.push({
+            id: uid('log'), todoId: t.id, libId: t.libId, title: t.title, category: t.category, points: t.points
+          });
+          burstConfetti();
+          var afterRank = getRankInfo(getTotalPoints()).cur.name;
+          if (beforeRank !== afterRank) {
+            showToast('🎉 +' + t.points + 'P 적립! [' + afterRank + '] 등급 승급!');
+          } else {
+            showToast('✨ 실천 완료! +' + t.points + 'P 적립되었어요!');
+          }
+        } else {
+          state.earnedPoints = Math.max(0, state.earnedPoints - t.points);
+          var arr = state.activityLog[tk].items;
+          for (var i = arr.length - 1; i >= 0; i--) {
+            if (arr[i].todoId === t.id || normTitle(arr[i].title) === normTitle(t.title)) {
+              arr.splice(i, 1);
+              break;
+            }
+          }
+          showToast('완료를 취소했어요.');
+        }
+
+        saveState();
+        renderAll();
+      };
+
+      window.deleteTodo = function (id) {
+        state.todos = state.todos.filter(function (x) { return x.id !== id; });
+        saveState();
+        renderAll();
+        showToast('항목이 삭제되었어요.');
+      };
+
+      // =====================================================================
+      // 10. 가이드 모달 (getGuide(title, cat) 명시적 시그니처 + AI 캐싱)
+      // =====================================================================
+      function getGuide(title, cat, libId, customGuide) {
+        if (customGuide && customGuide.steps) return customGuide;
+        if (state.guideCache[title]) return state.guideCache[title];
+        var found = libId
+          ? ECO_LIBRARY.find(function (m) { return m.id === libId; })
+          : ECO_LIBRARY.find(function (m) { return normTitle(m.title) === normTitle(title); });
+        if (found) return { steps: found.steps, tips: found.tips, effect: found.effect };
+
+        var catDefaults = {
+          electric: { steps: [title + ' 전 기기 스위치를 점검합니다.', '사용하지 않을 때는 대기전력까지 차단합니다.', '매일 같은 시간에 확인해 습관으로 만듭니다.'], tips: '멀티탭 스위치를 활용하면 훨씬 편하게 절약할 수 있어요.', effect: '가정 내 불필요한 전력 소비를 줄이고 에너지 효율을 높여줍니다.' },
+          water: { steps: [title + ' 전 수도꼭지가 잠겨 있는지 확인합니다.', '필요한 만큼만 물을 받아서 사용합니다.', '사용 후 물기가 새지 않게 단단히 잠급니다.'], tips: '흐르는 물을 잠깐만 멈춰도 큰 절수 효과가 생겨요.', effect: '소중한 수자원과 온수 에너지를 함께 보호할 수 있습니다.' },
+          paper: { steps: [title + '에 필요한 종이 사용을 디지털로 대체할 수 있는지 확인합니다.', '불가피한 경우 양면·이면지를 우선 활용합니다.', '다 쓴 종이는 깨끗이 분류해 배출합니다.'], tips: '메모앱이나 전자문서를 활용하면 관리도 쉬워요.', effect: '종이 원료인 나무와 제조 과정의 물을 아낄 수 있습니다.' },
+          disposable: { steps: [title + ' 실천을 위해 다회용품을 미리 준비합니다.', '외출·주문 시 일회용품 제외를 요청합니다.', '사용 후 바로 세척해 재사용합니다.'], tips: '가방 속에 작은 파우치를 만들어 챙겨두면 잊지 않아요.', effect: '분해되기 어려운 플라스틱과 일회용 폐기물을 크게 줄입니다.' },
+          transport: { steps: [title + '을 위해 이동 거리에 맞는 친환경 수단을 선택합니다.', '여유 있게 출발해 안전하게 이동합니다.', '꾸준히 실천하며 건강도 함께 챙깁니다.'], tips: '가까운 거리는 걷는 것만으로도 기분 전환이 돼요.', effect: '에너지 소비를 줄이고 건강한 생활 습관을 만들어줍니다.' }
+        };
+        return catDefaults[cat] || catDefaults.electric;
+      }
+
+      function showGuideModal(title, catKey, pts, guide, actionLabel, onAction) {
+        var cat = CATEGORIES[catKey] || CATEGORIES.electric;
+        currentGuideTarget = { title: title, category: catKey, points: pts };
+        document.getElementById('guide-modal-title').textContent = '📖 ' + title;
+        document.getElementById('guide-modal-badges').innerHTML =
+          '<span class="mini-badge ' + cat.cls + '">' + cat.emoji + ' ' + cat.label + '</span>' +
+          '<span class="mini-badge pts-badge">+' + pts + 'P</span>';
+        document.getElementById('guide-steps-list').innerHTML = guide.steps.map(function (s) {
+          return '<li>' + esc(s) + '</li>';
+        }).join('');
+        document.getElementById('guide-tips-text').textContent = guide.tips;
+        document.getElementById('guide-effect-text').textContent = guide.effect;
+
+        var actBtn = document.getElementById('guide-action-btn');
+        if (actionLabel && onAction) {
+          actBtn.classList.remove('hidden');
+          actBtn.textContent = actionLabel;
+          actBtn.onclick = onAction;
+        } else {
+          actBtn.classList.add('hidden');
+        }
+        window.openModal('guide-modal');
+      }
+
+      window.openGuideForTodo = function (id) {
+        var t = state.todos.find(function (x) { return x.id === id; });
+        if (!t) return;
+        var g = getGuide(t.title, t.category, t.libId, t.customGuide);
+        showGuideModal(
+          t.title, t.category, t.points, g,
+          t.completed ? '완료 취소' : '실천 완료 (+' + t.points + 'P)',
+          function () { window.toggleTodo(t.id); window.closeModal('guide-modal'); }
+        );
+      };
+
+      window.openGuideForLog = function (dk, logId) {
+        var entry = state.activityLog[dk];
+        var it = entry && entry.items ? entry.items.find(function (x) { return x.id === logId; }) : null;
+        if (!it) return;
+        var g = getGuide(it.title, it.category, it.libId, null);
+        showGuideModal(it.title, it.category, it.points, g, null, null);
+      };
+
+      window.openGuideForPreset = function (id) {
+        var m = ECO_LIBRARY.find(function (x) { return x.id === id; });
+        if (!m) return;
+        var added = state.todos.some(function (t) { return normTitle(t.title) === normTitle(m.title); });
+        var g = getGuide(m.title, m.category, m.id, null);
+        showGuideModal(
+          m.title, m.category, m.points, g,
+          added ? null : '+ 리스트에 추가 (+' + m.points + 'P)',
+          added ? null : function () { window.addPreset(m.id); window.closeModal('guide-modal'); }
+        );
+      };
+
+      window.openGuideForAi = function (idx) {
+        var m = lastAiRecs[idx];
+        if (!m) return;
+        var added = state.todos.some(function (t) { return normTitle(t.title) === normTitle(m.title); });
+        var customG = (Array.isArray(m.steps) && m.steps.length)
+          ? { steps: m.steps, tips: m.tips || '작은 실천이 모여 큰 변화를 만들어요.', effect: m.effect || '지구 자원을 보호하는 데 도움이 됩니다.' }
+          : null;
+        var g = state.guideCache[m.title] ? state.guideCache[m.title] : getGuide(m.title, m.category, m.id, customG);
+        showGuideModal(
+          m.title, m.category, m.points, g,
+          added ? null : '+ 리스트에 추가 (+' + m.points + 'P)',
+          added ? null : function () { window.addAiOne(idx); window.closeModal('guide-modal'); }
+        );
+      };
+
+      window.generateAiGuideForCurrent = function () {
+        if (!currentGuideTarget) return;
+        var btn = document.getElementById('guide-ai-btn');
+        btn.disabled = true;
+        btn.textContent = '✨ 맞춤 절약법 생성 중...';
+        var t = currentGuideTarget.title;
+        var c = currentGuideTarget.category;
+        var prompt = '자원 절약 미션 "' + t + '" (카테고리: ' + c + ')의 구체적인 실천 방법 3단계, 생활 속 꿀팁 1문장, 자원 보호 효과 1문장을 JSON {"steps":["","",""],"tips":"","effect":""} 형식으로 답해줘.';
+        callGemini(prompt).then(function (parsed) {
+          var g = (parsed && Array.isArray(parsed.steps) && parsed.steps.length)
+            ? parsed
+            : {
+                steps: ['"' + t + '"을 실천할 시간과 장소를 미리 정합니다.', '작은 목표부터 시작해 3일 연속 도전해 봅니다.', '실천 후 체크하고 캘린더에 한 줄 일기를 남겨보세요.'],
+                tips: '알림을 설정하거나 눈에 잘 띄는 곳에 메모해두면 "' + t + '" 성공률이 훨씬 높아져요!',
+                effect: '꾸준한 "' + t + '" 습관은 일상 속 자원 낭비를 줄이고 건강한 지구를 만드는 힘이 됩니다.'
+              };
+          state.guideCache[t] = g;
+          saveState();
+          document.getElementById('guide-steps-list').innerHTML = g.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+          document.getElementById('guide-tips-text').textContent = g.tips;
+          document.getElementById('guide-effect-text').textContent = g.effect;
+          btn.disabled = false;
+          btn.textContent = '✨ AI 맞춤 절약법 자세히 보기';
+          showToast('맞춤 절약 가이드를 저장했어요!');
+        });
+      };
+
+      // =====================================================================
+      // 11. 추천 미션 보기 모달 (하나 추가해도 창이 안 꺼짐 + 스크롤 유지)
+      // =====================================================================
+      function renderPresetsList() {
+        var box = document.getElementById('presets-list');
+        var prevScroll = box.scrollTop;
+        var presets = ECO_LIBRARY.filter(function (m) { return m.preset; });
+        box.innerHTML = presets.map(function (m) {
+          var cat = CATEGORIES[m.category];
+          var added = state.todos.some(function (t) { return normTitle(t.title) === normTitle(m.title); });
+          return '<div class="todo-item" style="padding:10px;">' +
+            '<div class="todo-body" onclick="openGuideForPreset(\'' + m.id + '\')">' +
+            '<div class="todo-title">' + esc(m.title) + '</div>' +
+            '<div class="todo-meta"><span class="mini-badge ' + cat.cls + '">' + cat.emoji + ' ' + cat.label + '</span><span class="mini-badge pts-badge">+' + m.points + 'P</span><span class="mini-badge guide-badge">📖 방법 보기</span></div>' +
+            '</div>' +
+            '<button class="btn ' + (added ? 'btn-soft' : 'btn-eco') + '" style="padding:6px 11px;font-size:11px;" ' + (added ? 'disabled' : '') + ' onclick="event.stopPropagation(); addPreset(\'' + m.id + '\')">' + (added ? '추가됨' : '+ 추가') + '</button>' +
+            '</div>';
+        }).join('');
+        box.scrollTop = prevScroll;
+      }
+
+      window.openPresetsModal = function () {
+        renderPresetsList();
+        window.openModal('presets-modal');
+      };
+
+      window.addPreset = function (id) {
+        var m = ECO_LIBRARY.find(function (x) { return x.id === id; });
+        if (!m) return;
+        var exists = state.todos.some(function (t) { return normTitle(t.title) === normTitle(m.title); });
+        if (exists) return;
+        state.todos.unshift({
+          id: uid('pr'), libId: m.id, title: m.title, category: m.category, points: m.points, completed: false, customGuide: null
+        });
+        saveState();
+        renderAll();
+        renderTodoList(true);
+        renderPresetsList();
+        showToast("'" + m.title + "' 추가됨!");
+      };
+
+      // =====================================================================
+      // 12. AI 절약 추천 (AbortController 11s + 스마트 오프라인 30+ 자동 폴백)
+      // =====================================================================
+      function callGemini(promptText) {
+        return new Promise(function (resolve) {
+          var apiKey = window.GEMINI_API_KEY || '';
+          if (!apiKey || typeof fetch !== 'function') {
+            resolve(null);
+            return;
+          }
+          var controller = typeof AbortController === 'function' ? new AbortController() : null;
+          var timer = setTimeout(function () {
+            if (controller) controller.abort();
+            resolve(null);
+          }, 11000);
+
+          fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller ? controller.signal : undefined,
+            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+          }).then(function (res) {
+            return res.json();
+          }).then(function (data) {
+            clearTimeout(timer);
+            var text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+            var cleaned = String(text).replace(/```json/gi, '').replace(/```/g, '').trim();
+            if (!cleaned) { resolve(null); return; }
+            try { resolve(JSON.parse(cleaned)); } catch (e) { resolve(null); }
+          }).catch(function () {
+            clearTimeout(timer);
+            resolve(null);
+          });
+        });
+      }
+
+      window.openAiModal = function () {
+        window.openModal('ai-modal');
+        if (!lastAiRecs.length) window.runAiRecommendations();
+        else renderAiRecs();
+      };
+
+      window.setAiCat = function (cat) {
+        aiCat = cat;
+        document.querySelectorAll('#ai-cat-chips .chip').forEach(function (ch) {
+          ch.classList.toggle('active', ch.getAttribute('data-ac') === cat);
+        });
+        window.runAiRecommendations();
+      };
+
+      window.runAiRecommendations = function () {
+        var status = document.getElementById('ai-status-msg');
+        var list = document.getElementById('ai-recs-list');
+        status.textContent = '✨ 맞춤 자원 절약 미션을 분석하고 있어요...';
+        list.innerHTML = '<div class="empty-state">AI가 새로운 절약 미션을 찾고 있습니다...</div>';
+
+        var existingTitles = state.todos.map(function (t) { return t.title; }).join(', ');
+        var prompt = '자원 절약 미션 3개를 추천해줘. 카테고리: ' + aiCat + ', 이미 있는 미션 제외: [' + existingTitles + ']. JSON 배열 [{"title":"","category":"electric|water|paper|disposable|transport","points":30,"steps":["","",""],"tips":"","effect":""}] 로만 답해줘.';
+
+        callGemini(prompt).then(function (res) {
+          if (Array.isArray(res) && res.length >= 1) {
+            lastAiRecs = res.slice(0, 3).map(function (m) {
+              return {
+                id: uid('ai'),
+                title: m.title || '자원 절약 실천하기',
+                category: CATEGORIES[m.category] ? m.category : 'electric',
+                points: parseInt(m.points, 10) || 30,
+                steps: Array.isArray(m.steps) ? m.steps : ['오늘 바로 실천합니다.'],
+                tips: m.tips || '작은 실천이 모여 큰 변화를 만들어요.',
+                effect: m.effect || '지구 자원을 보호하는 데 도움이 됩니다.'
+              };
+            });
+            status.textContent = '🤖 Gemini AI 맞춤 추천 결과입니다.';
+          } else {
+            var pool = ECO_LIBRARY.filter(function (m) {
+              return !state.todos.some(function (t) { return normTitle(t.title) === normTitle(m.title); });
+            });
+            if (aiCat !== 'all') pool = pool.filter(function (m) { return m.category === aiCat; });
+            if (pool.length < 3) pool = ECO_LIBRARY.slice();
+            for (var i = pool.length - 1; i > 0; i--) {
+              var j = Math.floor(Math.random() * (i + 1));
+              var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+            }
+            lastAiRecs = pool.slice(0, 3);
+            status.textContent = '💡 스마트 오프라인 추천 엔진이 새 미션 3개를 골랐어요!';
+          }
+          renderAiRecs();
+        });
+      };
+
+      function renderAiRecs() {
+        var list = document.getElementById('ai-recs-list');
+        list.innerHTML = lastAiRecs.map(function (m, idx) {
+          var cat = CATEGORIES[m.category] || CATEGORIES.electric;
+          var added = state.todos.some(function (t) { return normTitle(t.title) === normTitle(m.title); });
+          return '<div class="todo-item" style="align-items:flex-start;">' +
+            '<div class="todo-body" onclick="openGuideForAi(' + idx + ')">' +
+            '<div class="todo-title">' + esc(m.title) + '</div>' +
+            '<div class="todo-meta"><span class="mini-badge ' + cat.cls + '">' + cat.emoji + ' ' + cat.label + '</span><span class="mini-badge pts-badge">+' + m.points + 'P</span><span class="mini-badge guide-badge">📖 방법 보기</span></div>' +
+            '<div style="font-size:11px;color:var(--ink-muted);margin-top:5px;">💡 ' + esc(m.tips) + '</div>' +
+            '</div>' +
+            '<button class="btn ' + (added ? 'btn-soft' : 'btn-eco') + '" style="padding:6px 10px;font-size:11px;" ' + (added ? 'disabled' : '') + ' onclick="event.stopPropagation(); addAiOne(' + idx + ')">' + (added ? '추가됨' : '+ 추가') + '</button>' +
+            '</div>';
+        }).join('');
+      }
+
+      window.addAiOne = function (idx) {
+        var m = lastAiRecs[idx];
+        if (!m) return;
+        if (state.todos.some(function (t) { return normTitle(t.title) === normTitle(m.title); })) return;
+        state.todos.unshift({
+          id: uid('ai'), libId: m.id, title: m.title, category: m.category, points: m.points, completed: false,
+          customGuide: { steps: m.steps, tips: m.tips, effect: m.effect }
+        });
+        saveState();
+        renderAll();
+        renderTodoList(true);
+        renderAiRecs();
+        showToast("'" + m.title + "' 추가됨!");
+      };
+
+      window.addAllAiRecs = function () {
+        var added = 0;
+        lastAiRecs.forEach(function (m) {
+          if (!state.todos.some(function (t) { return normTitle(t.title) === normTitle(m.title); })) {
+            state.todos.unshift({
+              id: uid('ai'), libId: m.id, title: m.title, category: m.category, points: m.points, completed: false,
+              customGuide: { steps: m.steps, tips: m.tips, effect: m.effect }
+            });
+            added += 1;
+          }
+        });
+        saveState();
+        renderAll();
+        renderTodoList(true);
+        renderAiRecs();
+        showToast(added + '개의 추천 미션을 추가했어요!');
+      };
+
+      // =====================================================================
+      // 13. 캘린더 렌더링 & 기록 관리 (로컬 시간대 기준)
+      // =====================================================================
+      window.shiftMonth = function (delta) {
+        calMonth += delta;
+        if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+        if (calMonth > 11) { calMonth = 0; calYear += 1; }
+        renderCalendar();
+      };
+
+      window.goTodayMonth = function () {
+        var now = new Date();
+        calYear = now.getFullYear();
+        calMonth = now.getMonth();
+        selectedDate = todayKey();
+        renderCalendar();
+      };
+
+      window.clearSampleHistory = function () {
+        Object.keys(state.activityLog).forEach(function (dk) {
+          var e = state.activityLog[dk];
+          if (!e) return;
+          if (e.items) e.items = e.items.filter(function (it) { return !it.sample; });
+          if (e.sample && e.items.length === 0) {
+            delete state.activityLog[dk];
+          } else {
+            e.sample = false;
+          }
+        });
+        state.hasSampleHistory = false;
+        saveState();
+        renderAll();
+        showToast('샘플 기록을 모두 지웠어요!');
+      };
+
+      function renderCalendar() {
+        document.getElementById('cal-month-label').textContent = calYear + '년 ' + (calMonth + 1) + '월';
+        document.getElementById('clear-sample-btn').classList.toggle('hidden', !state.hasSampleHistory);
+
+        var firstDay = new Date(calYear, calMonth, 1).getDay();
+        var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        var tk = todayKey();
+
+        var activeDays = 0, monthCnt = 0, monthPts = 0;
+        var catCounts = { electric: 0, water: 0, paper: 0, disposable: 0, transport: 0 };
+
+        var html = '';
+        for (var e = 0; e < firstDay; e++) {
+          html += '<div class="cal-cell empty"></div>';
+        }
+        for (var d = 1; d <= daysInMonth; d++) {
+          var dk = calYear + '-' + pad2(calMonth + 1) + '-' + pad2(d);
+          var entry = state.activityLog[dk];
+          var items = entry && entry.items ? entry.items : [];
+          var cnt = items.length;
+          if (cnt > 0 || (entry && entry.checkin)) activeDays += 1;
+          monthCnt += cnt;
+          if (entry && entry.checkin) monthPts += 50;
+          items.forEach(function (it) {
+            monthPts += (it.points || 0);
+            if (catCounts[it.category] !== undefined) catCounts[it.category] += 1;
+          });
+
+          var heat = cnt === 0 ? 'heat-0' : cnt <= 2 ? 'heat-1' : cnt <= 4 ? 'heat-2' : 'heat-3';
+          var sel = dk === selectedDate ? 'selected' : '';
+          var isToday = dk === tk ? 'today' : '';
+          var star = entry && entry.checkin ? '<span class="cal-star">★</span>' : '<span></span>';
+          var dots = items.slice(0, 4).map(function (it) {
+            var col = (CATEGORIES[it.category] || CATEGORIES.electric).color;
+            return '<span class="cal-dot" style="background:' + col + ';"></span>';
+          }).join('');
+
+          html += '<button type="button" class="cal-cell ' + heat + ' ' + sel + ' ' + isToday + '" onclick="selectCalendarDate(\'' + dk + '\')">' +
+            '<div class="cal-top"><span class="cal-day-num">' + d + '</span>' + star + '</div>' +
+            '<div class="cal-dots">' + dots + '</div>' +
+            '<div class="cal-cnt">' + (cnt > 0 ? cnt + '건' : '') + '</div>' +
+            '</button>';
+        }
+        document.getElementById('cal-grid').innerHTML = html;
+
+        document.getElementById('cal-stat-days').textContent = activeDays + '일';
+        document.getElementById('cal-stat-cnt').textContent = monthCnt + '건';
+        document.getElementById('cal-stat-pts').textContent = monthPts.toLocaleString('ko-KR') + 'P';
+        document.getElementById('cal-stat-streak').textContent = '🔥 ' + getStreak() + '일';
+
+        // 카테고리 분포 막대
+        var distEl = document.getElementById('cal-cat-dist');
+        distEl.innerHTML = Object.keys(CATEGORIES).map(function (k) {
+          var c = CATEGORIES[k];
+          var cnt = catCounts[k];
+          var pct = monthCnt > 0 ? Math.round((cnt / monthCnt) * 100) : 0;
+          return '<div class="cat-dist-item">' +
+            '<span>' + c.emoji + ' ' + c.label + '</span>' +
+            '<div class="dist-bar-bg"><div class="dist-bar-fill" style="width:' + pct + '%;background:' + c.color + ';"></div></div>' +
+            '<span style="text-align:right;color:var(--ink-muted);">' + cnt + '건</span>' +
+            '</div>';
+        }).join('');
+
+        renderCalendarDetail();
+      }
+
+      window.selectCalendarDate = function (dk) {
+        selectedDate = dk;
+        renderCalendar();
+      };
+
+      function renderCalendarDetail() {
+        document.getElementById('cal-detail-title').textContent = '📅 ' + formatDateKo(selectedDate);
+        var entry = state.activityLog[selectedDate];
+        var items = entry && entry.items ? entry.items : [];
+        var box = document.getElementById('cal-detail-items');
+
+        if (!items.length) {
+          box.innerHTML = '<div class="empty-state" style="padding:18px 10px;">이 날짜의 실천 기록이 없어요.<br><strong>+ 이 날짜에 기록 추가</strong>로 직접 기록해보세요!</div>';
+        } else {
+          box.innerHTML = items.map(function (it) {
+            var cat = CATEGORIES[it.category] || CATEGORIES.electric;
+            return '<div class="todo-item" style="padding:9px 11px;">' +
+              '<div class="todo-body" onclick="openGuideForLog(\'' + selectedDate + '\',\'' + it.id + '\')">' +
+              '<div class="todo-title">' + esc(it.title) + '</div>' +
+              '<div class="todo-meta"><span class="mini-badge ' + cat.cls + '">' + cat.emoji + ' ' + cat.label + '</span><span class="mini-badge pts-badge">+' + it.points + 'P</span></div>' +
+              '</div>' +
+              '<button class="icon-del" onclick="event.stopPropagation(); deleteCalendarLog(\'' + selectedDate + '\',\'' + it.id + '\');" title="기록 삭제">🗑️</button>' +
+              '</div>';
+          }).join('');
+        }
+        document.getElementById('cal-diary-input').value = (entry && entry.diary) ? entry.diary : '';
+        document.getElementById('diary-saved-indicator').textContent = (entry && entry.diary) ? '저장됨' : '';
+        setTimeout(function () { updateScrollCue('cal-detail-items', 'cal-scroll-fade', 'cal-scroll-hint'); }, 20);
+      }
+
+      window.deleteCalendarLog = function (dk, logId) {
+        var entry = state.activityLog[dk];
+        if (!entry || !entry.items) return;
+        entry.items = entry.items.filter(function (x) { return x.id !== logId; });
+        saveState();
+        renderAll();
+        showToast('기록을 삭제했어요.');
+      };
+
+      window.openManualLogModal = function () {
+        document.getElementById('manual-log-date-label').textContent = formatDateKo(selectedDate);
+        document.getElementById('manual-title').value = '';
+        document.getElementById('manual-pts').value = 30;
+        window.openModal('manual-log-modal');
+      };
+
+      window.submitManualLog = function (e) {
+        e.preventDefault();
+        var title = document.getElementById('manual-title').value.trim();
+        var cat = document.getElementById('manual-cat').value;
+        var pts = parseInt(document.getElementById('manual-pts').value, 10) || 20;
+        if (!title) return;
+        if (!state.activityLog[selectedDate]) state.activityLog[selectedDate] = { items: [], diary: '', checkin: false };
+        state.activityLog[selectedDate].items.push({ id: uid('man'), libId: null, title: title, category: cat, points: pts });
+        state.earnedPoints += pts;
+        saveState();
+        window.closeModal('manual-log-modal');
+        renderAll();
+        showToast('기록 추가 완료! +' + pts + 'P');
+      };
+
+      window.saveDiary = function () {
+        var text = document.getElementById('cal-diary-input').value.trim();
+        if (!state.activityLog[selectedDate]) state.activityLog[selectedDate] = { items: [], diary: '', checkin: false };
+        state.activityLog[selectedDate].diary = text;
+        saveState();
+        document.getElementById('diary-saved-indicator').textContent = text ? '저장됨 ✓' : '';
+        showToast('에코 일기를 저장했어요!');
+      };
+
+      // =====================================================================
+      // 14. 랭킹 렌더링 (나 + 경쟁 에코러 7명)
+      // =====================================================================
+      function renderRanking() {
+        var myPts = getTotalPoints();
+        var all = RIVALS.map(function (r) {
+          return { isMe: false, name: r.name, points: r.points, svg: renderPresetSVG(r.avatar), frame: r.frame, title: r.title };
+        });
+        all.push({
+          isMe: true, name: state.nickname, points: myPts,
+          svg: getUserAvatarSVG(), frame: state.profile.frame, title: state.profile.title
+        });
+        all.sort(function (a, b) { return b.points - a.points; });
+
+        var myPos = all.findIndex(function (x) { return x.isMe; }) + 1;
+        document.getElementById('rank-my-summary').textContent = '내 순위 ' + myPos + '위';
+
+        document.getElementById('ranking-list').innerHTML = all.map(function (u, idx) {
+          var pos = idx + 1;
+          var medal = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : pos;
+          var ri = getRankInfo(u.points);
+          return '<div class="rank-item ' + (u.isMe ? 'me' : '') + '">' +
+            '<div class="rank-pos">' + medal + '</div>' +
+            renderAvatarWithBorder(u.svg, u.frame, 44) +
+            '<div style="flex:1;min-width:0;">' +
+            '<div class="row-center" style="gap:5px;flex-wrap:wrap;"><strong style="font-size:13px;">' + esc(u.name) + (u.isMe ? ' (나)' : '') + '</strong>' + titleBadgeHTML(u.title) + '</div>' +
+            '<div style="font-size:11px;color:var(--ink-muted);font-weight:700;">' + ri.cur.emoji + ' ' + ri.cur.name + '</div>' +
+            '</div>' +
+            '<div style="font-size:13px;font-weight:900;color:var(--eco);">' + u.points.toLocaleString('ko-KR') + 'P</div>' +
+            '</div>';
+        }).join('');
+      }
+
+      // =====================================================================
+      // 15. 상점 렌더링 & 구매/장착 (아바타 20 · 테두리 14 · 타이틀 14)
+      // =====================================================================
+      window.setShopTab = function (tab) {
+        shopTab = tab;
+        renderShop();
+      };
+
+      window.setShopAvatarFilter = function (f) {
+        shopAvatarFilter = f;
+        document.querySelectorAll('#shop-avatar-filter .chip').forEach(function (ch) {
+          ch.classList.toggle('active-teal', ch.getAttribute('data-af') === f);
+        });
+        renderShop();
+      };
+
+      function renderShop() {
+        var avail = getAvailablePoints();
+        document.getElementById('shop-avail-pts').textContent = avail.toLocaleString('ko-KR') + 'P';
+
+        var tabs = [{ k: 'avatar', l: '프로필 사진 (22)' }, { k: 'frame', l: '테두리 (14)' }, { k: 'title', l: '타이틀 (14)' }];
+        document.getElementById('shop-seg-tabs').innerHTML = tabs.map(function (t) {
+          return '<button class="seg-tab ' + (shopTab === t.k ? 'active' : '') + '" onclick="setShopTab(\'' + t.k + '\')">' + t.l + '</button>';
+        }).join('');
+
+        document.getElementById('shop-avatar-filter').classList.toggle('hidden', shopTab !== 'avatar');
+
+        var list = [];
+        var owned = [];
+        var equippedId = '';
+        if (shopTab === 'avatar') {
+          list = shopAvatarFilter === 'all' ? AVATAR_DEFS : AVATAR_DEFS.filter(function (a) { return a.group === shopAvatarFilter; });
+          owned = state.owned.avatars;
+          equippedId = state.profile.avatarMode === 'preset' ? state.profile.avatar : '';
+        } else if (shopTab === 'frame') {
+          list = BORDERS;
+          owned = state.owned.frames;
+          equippedId = state.profile.frame;
+        } else {
+          list = TITLES;
+          owned = state.owned.titles;
+          equippedId = state.profile.title;
+        }
+
+        var userSvg = getUserAvatarSVG();
+        document.getElementById('shop-grid').innerHTML = list.map(function (it) {
+          var isOwned = owned.indexOf(it.id) !== -1;
+          var isEq = equippedId === it.id;
+          var preview = '';
+          if (shopTab === 'avatar') {
+            preview = '<div style="width:58px;height:58px;border-radius:50%;overflow:hidden;border:1px solid #e2e8f0;">' + renderPresetSVG(it.id) + '</div>';
+          } else if (shopTab === 'frame') {
+            preview = '<div style="padding:4px 0;">' + renderAvatarWithBorder(userSvg, it.id, 54) + '</div>';
+          } else {
+            preview = '<div style="padding:14px 0;">' + titleBadgeHTML(it.id) + '</div>';
+          }
+
+          var btn = '';
+          if (isEq) {
+            btn = '<span class="mini-badge" style="background:#d1fae5;color:#065f46;width:100%;justify-content:center;padding:6px;">✓ 장착 중</span>';
+          } else if (isOwned) {
+            btn = '<button class="btn btn-eco" style="width:100%;padding:6px;" onclick="equipItem(\'' + shopTab + '\',\'' + it.id + '\')">장착하기</button>';
+          } else if (avail >= it.price) {
+            btn = '<button class="btn btn-amber" style="width:100%;padding:6px;" onclick="buyItem(\'' + shopTab + '\',\'' + it.id + '\',' + it.price + ')">구매 ' + it.price + 'P</button>';
+          } else {
+            btn = '<button class="btn btn-soft" style="width:100%;padding:6px;" onclick="showToast(\'' + (it.price - avail) + 'P가 부족해요!\')">' + (it.price - avail) + 'P 부족</button>';
+          }
+
+          return '<div class="shop-card ' + (isEq ? 'equipped' : '') + '">' +
+            '<div class="row-between" style="width:100%;"><span class="rar-badge rar-' + it.rarity + '">' + it.rarity.toUpperCase() + '</span><span style="font-size:10px;font-weight:900;color:var(--amber);">' + (it.price === 0 ? '무료' : it.price + 'P') + '</span></div>' +
+            preview +
+            '<div style="font-size:11px;font-weight:800;">' + esc(it.name) + '</div>' +
+            btn + '</div>';
+        }).join('');
+      }
+
+      window.buyItem = function (type, id, price) {
+        if (getAvailablePoints() < price) { showToast('보유 포인트가 부족해요.'); return; }
+        var ownedArr = type === 'avatar' ? state.owned.avatars : type === 'frame' ? state.owned.frames : state.owned.titles;
+        if (ownedArr.indexOf(id) !== -1) return;
+        state.spentPoints += price;
+        ownedArr.push(id);
+        if (type === 'avatar') { state.profile.avatarMode = 'preset'; state.profile.avatar = id; }
+        else if (type === 'frame') state.profile.frame = id;
+        else state.profile.title = id;
+        saveState();
+        burstConfetti();
+        renderAll();
+        showToast('🎉 구매 완료! 프로필에 바로 장착되었어요!');
+      };
+
+      window.equipItem = function (type, id) {
+        if (type === 'avatar') { state.profile.avatarMode = 'preset'; state.profile.avatar = id; }
+        else if (type === 'frame') state.profile.frame = id;
+        else state.profile.title = id;
+        saveState();
+        renderAll();
+        showToast('프로필에 장착했어요!');
+      };
+
+      // =====================================================================
+      // 16. 프로필 탭 렌더링
+      // =====================================================================
+      window.setProfTab = function (tab) {
+        profTab = tab;
+        renderProfile();
+      };
+
+      window.toggleAvatarMode = function () {
+        state.profile.avatarMode = state.profile.avatarMode === 'custom' ? 'preset' : 'custom';
+        saveState();
+        renderAll();
+        showToast(state.profile.avatarMode === 'custom' ? '커스텀 아바타 모드로 전환했어요!' : '프리셋 사진 모드로 전환했어요!');
+      };
+
+      window.equipCustomAvatar = function () {
+        state.profile.avatarMode = 'custom';
+        saveState();
+        renderAll();
+        showToast('커스텀 아바타를 장착했어요!');
+      };
+
+      window.saveNickname = function () {
+        var val = document.getElementById('prof-nick-input').value.trim();
+        if (!val) { showToast('닉네임을 입력해주세요.'); return; }
+        state.nickname = val.slice(0, 12);
+        saveState();
+        renderAll();
+        showToast('닉네임을 변경했어요!');
+      };
+
+      function renderProfile() {
+        var total = getTotalPoints();
+        var ri = getRankInfo(total);
+        document.getElementById('prof-avatar').innerHTML = renderAvatarWithBorder(getUserAvatarSVG(), state.profile.frame, 88);
+        document.getElementById('prof-title').innerHTML = titleBadgeHTML(state.profile.title);
+        document.getElementById('prof-name').textContent = state.nickname;
+        document.getElementById('prof-tier').textContent = ri.cur.emoji + ' ' + ri.cur.name;
+        document.getElementById('prof-mode-text').textContent = state.profile.avatarMode === 'custom'
+          ? '현재: ✨ 나만의 커스텀 아바타'
+          : '현재: 🖼️ 프리셋 프로필 사진';
+        document.getElementById('prof-toggle-mode-btn').textContent = state.profile.avatarMode === 'custom'
+          ? '프리셋으로 전환'
+          : '커스텀으로 전환';
+
+        document.getElementById('prof-done').textContent = getCompletedCount() + '건';
+        document.getElementById('prof-streak').textContent = '🔥 ' + getStreak() + '일';
+        document.getElementById('prof-total-pts').textContent = total.toLocaleString('ko-KR') + 'P';
+        document.getElementById('prof-nick-input').value = state.nickname;
+
+        var tabs = [{ k: 'avatar', l: '프로필 사진' }, { k: 'frame', l: '테두리' }, { k: 'title', l: '타이틀' }];
+        document.getElementById('prof-seg-tabs').innerHTML = tabs.map(function (t) {
+          return '<button class="seg-tab ' + (profTab === t.k ? 'active' : '') + '" onclick="setProfTab(\'' + t.k + '\')">' + t.l + '</button>';
+        }).join('');
+
+        var grid = document.getElementById('prof-grid');
+        var userSvg = getUserAvatarSVG();
+        if (profTab === 'avatar') {
+          var html = '';
+          var isCustomEq = state.profile.avatarMode === 'custom';
+          html += '<div class="shop-card ' + (isCustomEq ? 'equipped' : '') + '">' +
+            '<div style="width:50px;height:50px;border-radius:50%;overflow:hidden;">' + renderCustomAvatarSVG(state.profile.customAvatar) + '</div>' +
+            '<div style="font-size:11px;font-weight:800;">✨ 커스텀 아바타</div>' +
+            (isCustomEq ? '<span class="mini-badge" style="background:#d1fae5;color:#065f46;padding:5px;">장착 중</span>' : '<button class="btn btn-teal" style="width:100%;padding:5px;" onclick="equipCustomAvatar()">장착</button>') +
+            '</div>';
+          AVATAR_DEFS.filter(function (a) { return state.owned.avatars.indexOf(a.id) !== -1; }).forEach(function (it) {
+            var eq = state.profile.avatarMode === 'preset' && state.profile.avatar === it.id;
+            html += '<div class="shop-card ' + (eq ? 'equipped' : '') + '">' +
+              '<div style="width:50px;height:50px;border-radius:50%;overflow:hidden;">' + renderPresetSVG(it.id) + '</div>' +
+              '<div style="font-size:11px;font-weight:800;">' + esc(it.name) + '</div>' +
+              (eq ? '<span class="mini-badge" style="background:#d1fae5;color:#065f46;padding:5px;">장착 중</span>' : '<button class="btn btn-eco" style="width:100%;padding:5px;" onclick="equipItem(\'avatar\',\'' + it.id + '\')">장착</button>') +
+              '</div>';
+          });
+          grid.innerHTML = html;
+        } else if (profTab === 'frame') {
+          grid.innerHTML = BORDERS.filter(function (b) { return state.owned.frames.indexOf(b.id) !== -1; }).map(function (it) {
+            var eq = state.profile.frame === it.id;
+            return '<div class="shop-card ' + (eq ? 'equipped' : '') + '">' +
+              renderAvatarWithBorder(userSvg, it.id, 48) +
+              '<div style="font-size:11px;font-weight:800;">' + esc(it.name) + '</div>' +
+              (eq ? '<span class="mini-badge" style="background:#d1fae5;color:#065f46;padding:5px;">장착 중</span>' : '<button class="btn btn-eco" style="width:100%;padding:5px;" onclick="equipItem(\'frame\',\'' + it.id + '\')">장착</button>') +
+              '</div>';
+          }).join('');
+        } else {
+          grid.innerHTML = TITLES.filter(function (t) { return state.owned.titles.indexOf(t.id) !== -1; }).map(function (it) {
+            var eq = state.profile.title === it.id;
+            return '<div class="shop-card ' + (eq ? 'equipped' : '') + '">' +
+              '<div style="padding:10px 0;">' + titleBadgeHTML(it.id) + '</div>' +
+              '<div style="font-size:11px;font-weight:800;">' + esc(it.name) + '</div>' +
+              (eq ? '<span class="mini-badge" style="background:#d1fae5;color:#065f46;padding:5px;">장착 중</span>' : '<button class="btn btn-eco" style="width:100%;padding:5px;" onclick="equipItem(\'title\',\'' + it.id + '\')">장착</button>') +
+              '</div>';
+          }).join('');
+        }
+      }
+
+      // =====================================================================
+      // 17. 나만의 아바타 만들기 스튜디오 (8가지 파츠 + 3개 슬롯 + 랜덤)
+      // =====================================================================
+      window.openStudioModal = function () {
+        studioDraft = JSON.parse(JSON.stringify(state.profile.customAvatar || defaultCustomAvatar()));
+        renderStudioAll();
+        window.openModal('studio-modal');
+      };
+
+      window.setStudioPartTab = function (k) {
+        studioPartTab = k;
+        renderStudioPartTabs();
+        renderStudioPartControls();
+      };
+
+      window.renderStudioPreview = function () {
+        var svg = renderCustomAvatarSVG(studioDraft);
+        var withFrame = document.getElementById('studio-frame-toggle').checked;
+        document.getElementById('studio-preview-avatar').innerHTML = withFrame
+          ? renderAvatarWithBorder(svg, state.profile.frame, 108)
+          : '<div style="width:108px;height:108px;border-radius:50%;overflow:hidden;border:2px solid #cbd5e1;">' + svg + '</div>';
+      };
+
+      function renderStudioPartTabs() {
+        var tabs = [
+          { k: 'bg', l: '배경' }, { k: 'face', l: '피부/얼굴' }, { k: 'hair', l: '헤어' },
+          { k: 'eyes', l: '눈' }, { k: 'mouth', l: '입/볼터치' }, { k: 'outfit', l: '의상' },
+          { k: 'glasses', l: '안경' }, { k: 'acc', l: '소품' }
+        ];
+        document.getElementById('studio-part-tabs').innerHTML = tabs.map(function (t) {
+          return '<button class="chip ' + (studioPartTab === t.k ? 'active-teal' : '') + '" onclick="setStudioPartTab(\'' + t.k + '\')">' + t.l + '</button>';
+        }).join('');
+      }
+
+      function renderStudioPartControls() {
+        var box = document.getElementById('studio-part-controls');
+        var html = '';
+        if (studioPartTab === 'bg') {
+          html = '<div style="font-size:11px;font-weight:800;margin-bottom:6px;">배경색 (12종)</div><div class="swatch-grid">' +
+            STUDIO_BGS.map(function (c) {
+              return '<button type="button" class="swatch-btn ' + (studioDraft.bg === c ? 'active' : '') + '" style="background:' + c + ';" onclick="setStudioField(\'bg\',\'' + c + '\')"></button>';
+            }).join('') + '</div>';
+        } else if (studioPartTab === 'face') {
+          html = '<div style="font-size:11px;font-weight:800;margin-bottom:6px;">얼굴형 (3종)</div><div class="opt-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">' +
+            STUDIO_FACE_SHAPES.map(function (o) {
+              return '<button type="button" class="opt-btn ' + (studioDraft.faceShape === o.k ? 'active' : '') + '" onclick="setStudioField(\'faceShape\',\'' + o.k + '\')">' + o.l + '</button>';
+            }).join('') + '</div><div style="font-size:11px;font-weight:800;margin-bottom:6px;">피부색 (8종)</div><div class="swatch-grid">' +
+            STUDIO_SKINS.map(function (c) {
+              return '<button type="button" class="swatch-btn ' + (studioDraft.skin === c ? 'active' : '') + '" style="background:' + c + ';" onclick="setStudioField(\'skin\',\'' + c + '\')"></button>';
+            }).join('') + '</div>';
+        } else if (studioPartTab === 'hair') {
+          html = '<div style="font-size:11px;font-weight:800;margin-bottom:6px;">헤어 스타일 (10종)</div><div class="opt-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:10px;">' +
+            STUDIO_HAIRS.map(function (o) {
+              return '<button type="button" class="opt-btn ' + (studioDraft.hair === o.k ? 'active' : '') + '" onclick="setStudioField(\'hair\',\'' + o.k + '\')">' + o.l + '</button>';
+            }).join('') + '</div><div style="font-size:11px;font-weight:800;margin-bottom:6px;">헤어 색상 (10종)</div><div class="swatch-grid">' +
+            STUDIO_HAIR_COLORS.map(function (c) {
+              return '<button type="button" class="swatch-btn ' + (studioDraft.hairColor === c ? 'active' : '') + '" style="background:' + c + ';" onclick="setStudioField(\'hairColor\',\'' + c + '\')"></button>';
+            }).join('') + '</div>';
+        } else if (studioPartTab === 'eyes') {
+          html = '<div style="font-size:11px;font-weight:800;margin-bottom:6px;">눈 모양 (8종)</div><div class="opt-grid">' +
+            STUDIO_EYES.map(function (o) {
+              return '<button type="button" class="opt-btn ' + (studioDraft.eyes === o.k ? 'active' : '') + '" onclick="setStudioField(\'eyes\',\'' + o.k + '\')">' + o.l + '</button>';
+            }).join('') + '</div>';
+        } else if (studioPartTab === 'mouth') {
+          html = '<div style="font-size:11px;font-weight:800;margin-bottom:6px;">입 모양 (7종)</div><div class="opt-grid" style="margin-bottom:10px;">' +
+            STUDIO_MOUTHS.map(function (o) {
+              return '<button type="button" class="opt-btn ' + (studioDraft.mouth === o.k ? 'active' : '') + '" onclick="setStudioField(\'mouth\',\'' + o.k + '\')">' + o.l + '</button>';
+            }).join('') + '</div><div style="font-size:11px;font-weight:800;margin-bottom:6px;">볼터치 (4종)</div><div class="opt-grid">' +
+            STUDIO_BLUSHES.map(function (o) {
+              return '<button type="button" class="opt-btn ' + (studioDraft.blush === o.k ? 'active' : '') + '" onclick="setStudioField(\'blush\',\'' + o.k + '\')">' + o.l + '</button>';
+            }).join('') + '</div>';
+        } else if (studioPartTab === 'outfit') {
+          html = '<div style="font-size:11px;font-weight:800;margin-bottom:6px;">의상 스타일 (6종)</div><div class="opt-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">' +
+            STUDIO_OUTFITS.map(function (o) {
+              return '<button type="button" class="opt-btn ' + (studioDraft.outfit === o.k ? 'active' : '') + '" onclick="setStudioField(\'outfit\',\'' + o.k + '\')">' + o.l + '</button>';
+            }).join('') + '</div><div style="font-size:11px;font-weight:800;margin-bottom:6px;">의상 색상 (8종)</div><div class="swatch-grid">' +
+            STUDIO_OUTFIT_COLORS.map(function (c) {
+              return '<button type="button" class="swatch-btn ' + (studioDraft.outfitColor === c ? 'active' : '') + '" style="background:' + c + ';" onclick="setStudioField(\'outfitColor\',\'' + c + '\')"></button>';
+            }).join('') + '</div>';
+        } else if (studioPartTab === 'glasses') {
+          html = '<div style="font-size:11px;font-weight:800;margin-bottom:6px;">안경 (6종)</div><div class="opt-grid" style="grid-template-columns:repeat(3,1fr);">' +
+            STUDIO_GLASSES.map(function (o) {
+              return '<button type="button" class="opt-btn ' + (studioDraft.glasses === o.k ? 'active' : '') + '" onclick="setStudioField(\'glasses\',\'' + o.k + '\')">' + o.l + '</button>';
+            }).join('') + '</div>';
+        } else if (studioPartTab === 'acc') {
+          var avail = getAvailablePoints();
+          html = '<div style="font-size:11px;font-weight:800;margin-bottom:6px;">소품 (12종 · 보유 ' + avail + 'P)</div><div class="opt-grid">' +
+            STUDIO_ACCESSORIES.map(function (o) {
+              var unlocked = state.owned.accessories.indexOf(o.k) !== -1 || o.price === 0;
+              var label = unlocked ? o.l : '🔒 ' + o.l + '<br><span style="color:var(--amber);">' + o.price + 'P</span>';
+              return '<button type="button" class="opt-btn ' + (studioDraft.accessory === o.k ? 'active' : '') + '" onclick="selectStudioAccessory(\'' + o.k + '\',' + o.price + ')">' + label + '</button>';
+            }).join('') + '</div>';
+        }
+        box.innerHTML = html;
+      }
+
+      window.setStudioField = function (field, val) {
+        studioDraft[field] = val;
+        window.renderStudioPreview();
+        renderStudioPartControls();
+      };
+
+      window.selectStudioAccessory = function (k, price) {
+        var unlocked = state.owned.accessories.indexOf(k) !== -1 || price === 0;
+        if (!unlocked) {
+          if (getAvailablePoints() < price) {
+            showToast('소품 해금에 ' + (price - getAvailablePoints()) + 'P가 더 필요해요!');
+            return;
+          }
+          state.spentPoints += price;
+          state.owned.accessories.push(k);
+          saveState();
+          burstConfetti();
+          showToast('🎉 새 소품을 해금했어요!');
+        }
+        studioDraft.accessory = k;
+        window.renderStudioPreview();
+        renderStudioPartControls();
+      };
+
+      window.randomizeStudio = function () {
+        var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+        var unlockedAcc = STUDIO_ACCESSORIES.filter(function (a) { return a.price === 0 || state.owned.accessories.indexOf(a.k) !== -1; });
+        studioDraft = {
+          bg: pick(STUDIO_BGS),
+          faceShape: pick(STUDIO_FACE_SHAPES).k,
+          skin: pick(STUDIO_SKINS),
+          hair: pick(STUDIO_HAIRS).k,
+          hairColor: pick(STUDIO_HAIR_COLORS),
+          eyes: pick(STUDIO_EYES).k,
+          mouth: pick(STUDIO_MOUTHS).k,
+          blush: pick(STUDIO_BLUSHES).k,
+          outfit: pick(STUDIO_OUTFITS).k,
+          outfitColor: pick(STUDIO_OUTFIT_COLORS),
+          glasses: pick(STUDIO_GLASSES).k,
+          accessory: pick(unlockedAcc).k
+        };
+        renderStudioAll();
+        showToast('🎲 랜덤 아바타를 만들었어요!');
+      };
+
+      function renderStudioSlots() {
+        var el = document.getElementById('studio-slots');
+        el.innerHTML = [0, 1, 2].map(function (i) {
+          var s = state.studioSlots[i];
+          var vis = s
+            ? '<div style="width:44px;height:44px;border-radius:50%;overflow:hidden;border:1px solid #cbd5e1;">' + renderCustomAvatarSVG(s) + '</div>'
+            : '<div style="width:44px;height:44px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:11px;color:#94a3b8;font-weight:800;">빈 슬롯</div>';
+          return '<div class="slot-card">' + vis +
+            '<div style="font-size:10px;font-weight:800;">슬롯 ' + (i + 1) + '</div>' +
+            '<div class="row-center" style="gap:4px;width:100%;">' +
+            '<button class="btn btn-eco" style="flex:1;padding:4px;font-size:10px;" onclick="saveStudioSlot(' + i + ')">저장</button>' +
+            (s ? '<button class="btn btn-sky" style="flex:1;padding:4px;font-size:10px;" onclick="loadStudioSlot(' + i + ')">불러오기</button>' : '') +
+            '</div></div>';
+        }).join('');
+      }
+
+      window.saveStudioSlot = function (idx) {
+        state.studioSlots[idx] = JSON.parse(JSON.stringify(studioDraft));
+        saveState();
+        renderStudioSlots();
+        showToast('슬롯 ' + (idx + 1) + '에 저장했어요!');
+      };
+
+      window.loadStudioSlot = function (idx) {
+        var s = state.studioSlots[idx];
+        if (!s) return;
+        studioDraft = JSON.parse(JSON.stringify(s));
+        renderStudioAll();
+        showToast('슬롯 ' + (idx + 1) + '을 불러왔어요!');
+      };
+
+      window.applyStudioToProfile = function () {
+        state.profile.customAvatar = JSON.parse(JSON.stringify(studioDraft));
+        state.profile.avatarMode = 'custom';
+        saveState();
+        window.closeModal('studio-modal');
+        renderAll();
+        burstConfetti();
+        showToast('✨ 나만의 아바타를 프로필에 적용했어요!');
+      };
+
+      function renderStudioAll() {
+        window.renderStudioPreview();
+        renderStudioPartTabs();
+        renderStudioPartControls();
+        renderStudioSlots();
+      }
+
+      // =====================================================================
+      // 18. 데이터 초기화 & 시작
+      // =====================================================================
+      window.confirmReset = function () {
+        safeRemove(STORAGE_KEY);
+        state = defaultState();
+        saveState();
+        window.closeModal('reset-modal');
+        renderAll();
+        showToast('모든 기록을 초기화했어요.');
+      };
+
+      function bindScrollListeners() {
+        var todoBox = document.getElementById('todo-list');
+        if (todoBox) {
+          todoBox.addEventListener('scroll', function () {
+            updateScrollCue('todo-list', 'todo-scroll-fade', 'todo-scroll-hint');
+          });
+        }
+        var calBox = document.getElementById('cal-detail-items');
+        if (calBox) {
+          calBox.addEventListener('scroll', function () {
+            updateScrollCue('cal-detail-items', 'cal-scroll-fade', 'cal-scroll-hint');
+          });
+        }
+      }
+
+      try {
+        loadState();
+        bindScrollListeners();
+        renderAll();
+      } catch (e) {
+        showErrorBanner('앱 초기화 중 오류가 발생했습니다. 페이지를 새로고침 해주세요.');
+      }
+    })();
+  </script>
+</body>
+</html>
